@@ -328,7 +328,7 @@ $.innerHTML=h}
 function roll(t){let r=Math.random()*100;for(let [n,w] of t){if((r-=w)<0)return n}return t[0][0]}
 let S={coin:300,col:{},own:[],sleeve:"#3b4a63",mat:"transparent"};
 try{S={...S,...JSON.parse(localStorage.getItem("tcg")||"{}")}}catch(e){}
-const save=()=>{try{localStorage.setItem("tcg",JSON.stringify(S))}catch(e){}};
+let save=()=>{try{localStorage.setItem("tcg",JSON.stringify(S))}catch(e){}};
 const SHOP=[["sleeve","Kırmızı sleeve","#a52a3a",200],["sleeve","Mor sleeve","#6b3fa0",200],["mat","Yeşil board mat","rgba(30,140,80,.25)",300],["mat","Mavi board mat","rgba(40,100,200,.25)",300]];
 function shop(i){let [type,name,val,price]=SHOP[i];if(!S.own.includes(name)){if(S.coin<price)return menu("Jeton yetmiyor.");S.coin-=price;S.own.push(name)}S[type]=val;save();menu(name+" kullanılıyor.")}
 const packed=n=>Object.entries(S.col).reduce((a,[k,q])=>a+(k.split(" / ")[0]==n?q:0),0);
