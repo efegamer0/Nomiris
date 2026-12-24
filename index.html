@@ -82,6 +82,7 @@ hr{border:0;height:2px;background:linear-gradient(90deg,#0000,var(--acc),#0000)}
 .el,.kd{position:relative;overflow:hidden}.el img,.kd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.el img.h0{clip-path:polygon(0 0,100% 0,0 100%)}.el img.h1{clip-path:polygon(100% 0,100% 100%,0 100%)}
 #logbox[hidden]{display:none}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;text-align:center}.swatch{margin:auto;border:2px solid #000;border-radius:8px}.swatch.sleeve{width:70px;aspect-ratio:591/886}.swatch.board{width:100%;aspect-ratio:16/9}
+.pair{display:flex}.pair button.b{flex:1;background:var(--panel);color:var(--fg);box-shadow:none}
 </style></head><body><div id="home"></div><div id="app"></div><details id="logbox"><summary>Oyun günlüğü</summary><div></div></details><div id="view"></div><div id="info"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -91,13 +92,14 @@ hr{border:0;height:2px;background:linear-gradient(90deg,#0000,var(--acc),#0000)}
 const MAX_FIELD=5,MAX_HAND=5,DECK=20;
 const is=(c,n)=>c.n.toLowerCase()==n;
 const special=c=>/2\.\s*giriş/i.test(c.t);
-const fits=(x,c)=>x&&[x.el,x.n,x.k].filter(Boolean).some(v=>v.toLowerCase()==c.req.toLowerCase());
-const pair=(c,f)=>f.some((a,i)=>f.some((b,j)=>j>i&&a!=c&&b!=c&&num(a)>=0&&num(b)>=0&&(num(a)+num(b)==num(c)||Math.abs(num(a)-num(b))==num(c))));
-const canPlay=(c,p)=>soulShort(c,p)?false:c.multi?false:num(c)>=0?pair(c,p.hand):!c.req||p.field.some(x=>fits(x,c));
+const fits=(x,c)=>x&&x.n=="Chess God"||x&&[x.el,x.n,x.k].filter(Boolean).some(v=>v.toLowerCase()==c.req.toLowerCase());
+const combo=(l,v)=>l.length>1&&l.reduce((r,x)=>r.flatMap(t=>[t+num(x),t-num(x)]),[0]).some(t=>Math.abs(t)==v);
+const pair=(c,f)=>{let l=f.filter(x=>x!=c&&num(x)>=0);for(let m=1;m<1<<l.length&&m<4096;m++)if(combo(l.filter((x,i)=>m>>i&1),num(c)))return true;return false};
+const canPlay=(c,p)=>c.n=="Nima Dhenix"&&!p.field.some(x=>x&&is(x,"nima dorki polish")&&x.died)?false:c.n=="Perfect Heros"&&![...p.field,...p.grave].some(x=>x&&is(x,"vidıl"))?false:c.gy&&!(c.gy=="aiden"?p.grave.some(x=>is(x,"aiden")):c.gy=="10"?p.grave.length>=10:p.grave.filter(x=>/soul/i.test(x.t)).length>=7)?false:c.n=="Grass Dragon"?false:soulShort(c,p)?false:c.multi?false:num(c)>=0?pair(c,p.hand):!c.req||p.field.some(x=>fits(x,c));
 const NUM=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
 const num=c=>c?NUM.indexOf(c.n.toLowerCase()):-1;
-function numSummon(i,j){let p=P[cur],c=sel;if(placed||P.step!=1){msg="Bu tur çağırma hakkını kullandın.";return render()}let s=p.field.indexOf(null);if(s<0){msg="Sahada boş yuva yok.";return render()}
-let a=p.hand[i],b=p.hand[j];p.hand.splice(p.hand.indexOf(a),1);p.hand.splice(p.hand.indexOf(b),1);p.grave.push(a,b);P.free=true;c.req="";place(s,true);P.free=false}
+function numSummon(...ix){let p=P[cur],c=sel;if(placed||P.step!=1){msg="Bu tur çağırma hakkını kullandın.";return render()}let s=p.field.indexOf(null);if(s<0){msg="Sahada boş yuva yok.";return render()}
+let m=[...new Set(ix)].map(i=>p.hand[i]);if(m.includes(c)||m.some(x=>!x||num(x)<0)||!combo(m,num(c)))return render();m.forEach(x=>p.hand.splice(p.hand.indexOf(x),1));p.grave.push(...m);P.free=true;c.req="";place(s,true);P.free=false}
 const tok=c=>((!c.mute&&c.fx)||"").toLowerCase().split(";").map(s=>s.trim()).filter(Boolean);
 const active=c=>tok(c).find(s=>!["hedef","saldiri","dayanik","engel","intikam"].includes(s.split(":")[0]));
 const val=(c,k)=>{let t=c.open&&tok(c).find(s=>s.split(":")[0]==k);return t?+(t.split(":")[1]||1):0};
@@ -106,6 +108,68 @@ const dies=x=>{let n=val(x,"dayanik");if(!n)return true;x.dmg=(x.dmg||0)+1;retur
 function use(c=sel){if(active(c)=="seal")return choose(c,P[1-cur].field.filter(x=>x&&!immune(x,c)),"seal");if(active(c)=="fear"){let p=P[cur];if(!P[1-cur].field.some(y=>y&&y.open&&active(y)&&active(y)!="fear")){msg="Rakip sahada kullanılacak efekt yok.";return render()}return choose(c,[...p.hand,...p.field.filter(x=>x&&x!=c)],"fear1")}let p=P[cur],o=1-cur,parts=active(c).split("?"),[k,v="1",d]=parts.at(-1).split(":");
 if(parts.length>1){let z=1+Math.random()*6|0,m=parts[0].match(/^zar>(\d)$/),ok=m?z>+m[1]:Math.random()<.5,info=m?"Zar: "+z:ok?"Yazı":"Tura";
 if(!ok){c.used=true;sel=null;msg=info+", efekt gerçekleşmedi.";return render()}}
+if(["yoket","muhur","zayiflat","yari","sifirla","cal","iade","al","canlandir"].includes(k)){c.pk={k,v:+v,d:+d||0,n:k=="zayiflat"?1:+v};let l=targets(c);return choose(c,l,"sec")}
+if(k=="cekic"){if(Math.random()<.5||sans2(cur)&&Math.random()<.5){let l=P[o].field.filter(x=>x&&!immune(x,c));c.used=true;return choose(c,l,"secyok")}kill(cur,c);sel=null;msg="Hammer mezara gitti.";check();return render()}
+if(k=="cagirn"){c.pk={n:+v,d:d||""};return choose(c,handFor(c),"cagirn")}
+if(k=="gel")return choose(c,p.field.includes(null)?[...P[o].field.filter(x=>x&&!immune(x,c)),...p.grave,...P[o].grave]:[],"gel");
+if(k=="yolla")return choose(c,P[o].field.includes(null)?p.hand.filter(x=>x!=c):[],"yolla");
+if(k=="elcal")return choose(c,P[o].field.filter(x=>x&&!immune(x,c)),"elcal");
+if(P.some(z=>z.field.some(x=>x&&x!=c&&!is(c,"light ironmoon")&&!x.mute&&(is(x,"hell feet")||is(x,"justice god"))))){msg="Hell Feet sahada: efektler iptal.";return render()}
+let foes=()=>P[o].field.filter(x=>x&&!immune(x,c)),mine=()=>p.field.filter(x=>x&&x!=c),free=p.field.includes(null);
+if(k=="cry")return choose(c,[...foes(),...mine(),...(free?p.grave:[])],"cry");
+if(k=="yuzde"){c.pk={n:2,d:"demon",zero:1};return choose(c,handFor(c),"cagirn")}
+if(k=="isim"){c.pk={names:v.split(",")};return choose(c,named(c),"isim")}
+if(k=="elem"){c.pk={left:["fire","water","dirt","air"].concat(v=="s"?["special"]:[]),src:v=="s"?["hand"]:["deck"]};return choose(c,elems(c),"elem")}
+if(k=="topla"){c.base??=c.p;c.p=[...p.field,...P[o].field].reduce((r,x)=>r+(x&&x!=c&&/bacteria/i.test(x.el)?x.p:0),0);c.used=true;return render()}
+if(k=="sans"){c.used=true;P.lk=c.id;if(S.bot&&cur==1){let e=DB.map(d=>d.el);return elsec(e[Math.random()*e.length|0])}phase="elsec";return render()}
+if(k=="kili")return choose(c,mine(),"kili");
+if(k=="prank")return choose(c,[...mine(),...foes()],"prank");
+if(k=="yildiz"){if(c.p>0){msg="Gücü 0 olmalı.";return render()}c.pk={k:"yoket",v:10,d:0,n:10};return choose(c,targets(c),"sec")}
+if(k=="six")return choose(c,mine(),"six1");
+if(k=="infs")return choose(c,mine(),"infs");
+if(k=="eight")return choose(c,free?[...p.grave,...p.hand].filter(x=>P.prev?.includes(x.id)):[],"eight");
+if(k=="nima"){p.field.forEach(x=>{if(x&&x!=c&&/nima/i.test(x.n)){x.base??=x.p;x.p=c.p}});c.used=true;return render()}
+if(k=="lvg")return choose(c,[...foes(),...mine()],"lvg");
+if(k=="elyok")return choose(c,P[o].hand,"elyok");
+if(["mill","gom","delik","ez"].includes(k)){c.used=true;if(k=="mill")P[o].grave.push(...P[o].deck.splice(0,1));if(k=="gom")p.grave.push(...p.deck.splice(0,1));
+P.forEach((z,i)=>z.field.forEach(x=>{if(x&&x!=c&&!immune(x,c)&&(k=="delik"||k=="ez"&&(x.lv-5)*v>0))kill(i,x)}));if(k=="delik")P.forEach(z=>z.grave.length=0);msg=c.n+" efektini kullandı.";check();return render()}
+if(k=="ust"||k=="ters"){c.used=true;P.forEach((z,i)=>z.field.forEach(x=>{if(!x||x==c||immune(x,c))return;if(k=="ust"){if(x.p>c.p)kill(i,x)}else if(x.base!=null)x.p=Math.max(0,2*x.base-x.p)}));check();return render()}
+if(k=="klon"){c.used=true;for(let n=0;n<2;n++){let i=p.field.indexOf(null);if(i>=0)p.field[i]={...mk(c),n:c.n+" Token",fx:""}}let l=p.grave.filter(x=>P.prev?.includes(x.id));return l.length?choose(c,l,"al_mezar"):render()}
+if(k=="zarae")return choose(c,p.field.filter(x=>x&&x!=c&&active(x)),"zarae");
+if(k=="degis"){c.pk={key:v};return choose(c,[...foes(),...mine()],"degis")}
+if(k=="vidil"){c.used=true;if(Math.random()<.5&&!(sans2(cur)&&Math.random()<.5)){msg="Iska.";return render()}return choose(c,p.deck.filter(x=>/hero/i.test(x.n)),"al_deste")}
+if(k=="lvlg")return choose(c,p.field.filter(Boolean),"lvlg");
+if(k=="rast"){c.used=true;if(p.deck.length){let i=Math.random()*p.deck.length|0;P[o].hand.push(...p.deck.splice(i,1))}return render()}
+if(k=="carp")return choose(c,p.hand,"carp");
+if(k=="deg"){let l=[...p.grave];kill(cur,c);c.pk={n:10};return choose(c,l,"deg")}
+if(k=="bul")return choose(c,p.deck.filter(x=>(x.n+" "+x.t).toLowerCase().includes(v)),"al_deste");
+if(k=="eldeki"){c.six=c.p;return choose(c,P[o].hand,"six2")}
+if(k=="elsec"){c.pk={seal:v=="muhur"};return choose(c,[...foes(),...mine()],"elhedef")}
+if(k=="ye"){c.pk={n:+v};return choose(c,mine(),"ye")}
+if(k=="yut")return choose(c,mine(),"ye1");
+if(k=="hbd")return P[o].hand.length?(c.used=true,ask(o,c,P[o].hand,"hbd")):render();
+if(k=="bol"||k=="sil")return choose(c,[...foes(),...mine()],k);
+if(k=="calfx")return choose(c,foes().filter(x=>active(x)),"calfx");
+if(k=="esitle"){c.used=true;mine().forEach(x=>{x.base??=x.p;x.p=c.p});return render()}
+if(k=="bes5"){c.pk={n:2,d:""};return choose(c,free?p.hand.filter(x=>x!=c&&x.lv==5):[],"cagirn")}
+if(k=="don")return choose(c,[...mine(),...p.hand.filter(x=>x!=c),...p.grave],"don");
+if(k=="ikisi"){c.used=true;return choose(c,p.field.filter(Boolean),"ikisi")}
+if(k=="wend"){if(p.field.filter(Boolean).length!=1){msg="Sahanda yalnız 1 kart kalmalı.";return render()}c.used=true;let l=P[o].field.filter(Boolean);return l.length>1?ask(o,c,l,"sakla"):render()}
+if(k=="ad")return choose(c,[...mine(),...P[o].field.filter(Boolean),...p.hand.filter(x=>x!=c),...p.grave],"ad");
+if(k=="lvsec")return choose(c,[...foes(),...p.field.filter(Boolean)],"lvhedef");
+if(k=="happy"){if(c.atk){msg="Bu tur saldırdı.";return render()}return menu_ac(c,[["koy","Lvl 5 ve altı kart koy"],["ver","Rakibe Light kart ver"],["x10","Bir karta x10 güç"]])}
+if(k=="pert"){c.pk={n:3};return choose(c,p.deck,"pal")}
+if(k=="vworld"){let l=foes();c.pk={n:Math.floor(l.length/2)};let e=[...p.hand,...p.deck].find(x=>is(x,"earth"));if(e&&p.field.includes(null)){p.deck.includes(e)?take(p.deck,e):take(p.hand,e);p.hand.push(e);summon(e)}c.used=true;return c.pk.n?choose(c,l,"vyok"):render()}
+if(k=="imkansiz")return choose(c,p.hand.length>=3?p.hand.filter(x=>x!=c):[],"gizle");
+if(k=="ebedi")return choose(c,mine(),"ebedi");
+if(k=="lwiz"){c.used=true;draw1(p);let d=p.hand.at(-1);if(!d)return render();c.pk={E:d.el.split(",")[0],n:2,sent:[]};let l=lw(c);return l.length?choose(c,l,"lw2"):OPS.lwson(c)}
+if(k=="kapali"){c.used=true;c.open=false;return render()}
+if(k=="chef"){if(![...p.field].some(x=>x&&is(x,"crazy chef"))){msg="Sahada Crazy Chef yok.";return render()}kill(cur,c);return render()}
+if(k=="fdragon"){let l=foes();return l.length?choose(c,l,"fyok"):OPS.fyok(null,c)}
+if(k=="dhen")return choose(c,[...p.hand,...mine()],"dbedel");
+if(k=="peri")return choose(c,foes(),"peri1");
+if(k=="timus")return mine().length?choose(c,mine(),"timus1"):choose(c,foes(),"iptal");
+if(k=="iron")return choose(c,p.field.filter(x=>x&&x!=c&&iron(x)),"iron1");
 if(fwUse(k,c))return;
 if(k=="takas")return choose(c,P[o].field.filter(x=>x&&!immune(x,c)),"takas");
 if(k=="iptal")return choose(c,P[o].field.filter(x=>x&&!immune(x,c)),"iptal");
@@ -119,7 +183,20 @@ else if(k=="dur")P[o].lock=true;
 else if(k=="kapat")P[o].field.forEach(x=>x&&(x.open=false));
 else if(k=="mezarguc"){c.base??=c.p;c.p+=v*p.grave.length}
 else if(k=="cagir")return choose(c,p.hand,"cagir");
-if(k=="ara")return choose(c,p.hand.length<99?p.deck:[],"ara");
+if(["secyok","secsifir","element","xguc"].includes(k)){let mine=p.field.filter(Boolean),foe=P[o].field.filter(x=>x&&!immune(x,c));return choose(c,k=="xguc"?mine:k=="element"?[...foe,...mine]:foe,k)}
+if(k=="cagirf")return choose(c,p.field.includes(null)?p[v].filter(x=>x!=c&&new RegExp(d,"i").test(d=="fish"?x.k:x.el)):[],"cagir");
+if(k=="cekcagir"){draw1(p);return choose(c,p.field.includes(null)?p.hand:[],"cagir")}
+if(k=="gucal")return choose(c,p.field.filter(x=>x&&x!=c),"gucal");
+if(k=="bedel"){let pool=costPool(c),free=true,foe=P[o].field.filter(x=>x&&!immune(x,c));
+if(pool.length<+v||!({secyok:foe.length,iptal:foe.length,dirilt:free&&p.grave.length,hell:free,heaven:free,rune:free})[d]){msg="Bedel veya hedef yetersiz.";return render()}
+c.pay={n:+v,d,sum:0};return choose(c,pool,"bedel")}
+if(k=="dokuz"){let h=p.hand.filter(x=>num(x)>=0);if(p.field.filter(x=>!x).length<2){msg="2 boş yuva gerekli.";return render()}return choose(c,h.filter(x=>h.some(y=>y!=x&&combo([x,y],9))),"dokuz1")}
+if(k=="ver")return choose(c,p.field.filter(Boolean),"ver");
+if(k=="iki")return choose(c,[...P[o].field.filter(x=>x&&!immune(x,c)),...p.field.filter(Boolean)],"iki");
+if(k=="bes"){c.pay={sum:0};return choose(c,numPool(c),"bes")}
+if(k=="yedi"){let E=e=>String(e).toLowerCase().split(/[\/,+&]/).map(v=>v.trim()),mine=E(c.el);P.forEach(z=>z.field.forEach((x,i)=>{if(x&&x!=c&&!immune(x,c)&&E(x.el).some(v=>mine.includes(v))){z.field[i]=null;x.p=x.base??x.p;z.seal.push({c:x,ret:turn+2})}}));c.used=true;still=-1;msg="Seven: aynı elementteki kartlar mühürlendi.";check();return render()}
+if(k=="sifir"){let all=[...p.hand,...p.deck,...p.grave].filter(x=>num(x)>0);if(!all.length){msg="Numaralı kart yok.";return render()}kill(cur,c);return choose(c,all,"sifircagir")}
+ choose(c,p.hand.length<99?p.deck:[],"ara");
 if(k=="kahraman")return choose(c,p.deck.filter(x=>x.lv==5),"kahraman");
 if(k=="dirilt")return choose(c,p.grave,"dirilt");
 if(k=="sonsuz")return choose(c,P[o].field.filter(x=>x&&!immune(x,c)),"sonsuz");
@@ -128,11 +205,11 @@ else if(k=="elat"){let h=P[o].hand;if(h.length)P[o].grave.push(h.splice(Math.ran
 else if(k=="cek"){for(let i=0;i<+v&&p.hand.length<99&&p.deck.length;i++)p.hand.push(p.deck.pop())}
 else if(k=="yoket"){P[o].field.filter(x=>x&&!immune(x,c)).sort((a,b)=>b.p-a.p).slice(0,+v).forEach(x=>kill(o,x))}
 else if(k=="muhur"){P[o].field.filter(x=>x&&!immune(x,c)).sort((a,b)=>b.p-a.p).slice(0,+v).forEach(x=>{P[o].field[P[o].field.indexOf(x)]=null;x.p=x.base??x.p;x.open=true;x.used=false;if(d)P[o].seal.push({c:x,ret:turn+2*d});still=-1})}
-else if(k=="canlandir"){for(let n=0;n<+v;n++){let s=p.field.indexOf(null);if(s<0||!p.grave.length)break;p.grave.sort((a,b)=>a.p-b.p);p.field[s]=p.grave.pop();still=-1}}
+else if(k=="canlandir"){for(let n=0;n<+v;n++){let s=p.field.indexOf(null);p.grave.sort((a,b)=>a.p-b.p);if(s<0||!p.grave.length)break;p.field[s]=p.grave.pop();still=-1}}
 else if(["zayiflat","yari","sifirla","cal","iade"].includes(k)){let n=k=="zayiflat"?1:+v;P[o].field.filter(x=>x&&!immune(x,c)).sort((a,b)=>b.p-a.p).slice(0,n).forEach(x=>{let i=P[o].field.indexOf(x);if(k=="cal"){let s=p.field.indexOf(null);if(s>=0){P[o].field[i]=null;p.field[s]=x;still=-1}}else if(k=="iade"){if(P[o].hand.length<99){P[o].field[i]=null;x.p=x.base??x.p;x.open=true;x.used=false;P[o].hand.push(x);still=-1}else kill(o,x)}else{x.base??=x.p;x.p=k=="sifirla"?0:k=="yari"?Math.floor(x.p/2):Math.max(0,x.p-v)}})}
 else if(k=="al"){for(let n=0;n<+v&&p.hand.length<99&&p.grave.length;n++){p.grave.sort((a,b)=>a.p-b.p);p.hand.push(p.grave.pop());still=-1}}
 else if(k=="guc"){c.base??=c.p;c.p=v[0]=="x"?c.p*v.slice(1):c.p+ +v}
-else{msg="Bu efekt kodu tanınmıyor: "+c.fx;return render()}
+else if(!["eltakas","hediye","mezar","doldur","dur","kapat","mezarguc"].includes(k)){msg="Bu efekt kodu tanınmıyor: "+c.fx;return render()}
 c.used=true;still=-1;msg=c.n+" efektini kullandı.";check();render()}
 let DB=[
 {n:"Air Hero",el:"Air",lv:16,p:9000,r:"UnCommon",t:"9000'den düşük güçlü kartların efekti işlemez."},
@@ -173,7 +250,7 @@ seal:x=>{let f=P[1-cur].field;f[f.indexOf(x)]=null},
 takas:(x,c)=>{let p=P[cur],q=P[1-cur],i=p.field.indexOf(c),j=q.field.indexOf(x);if(i>=0){p.field[i]=x;q.field[j]=c}},
 iptal:x=>{x.mute=true},
 kopya:(x,c)=>{c.base??=c.p;c.p=x.p},
-cagir:x=>summon(x),dirilt:x=>summon(x),fwcagir:x=>summon(x),
+sifircagir:x=>summon(x,true),cagir:x=>summon(x),dirilt:x=>summon(x),fwcagir:x=>summon(x),
 ara:x=>{P[cur].hand.push(take(P[cur].deck,x))},
 kahraman:x=>{summon(x);let y=P[cur].deck.find(z=>z.lv==5);if(y)summon(y)},
 sonsuz:x=>{let f=P[1-cur].field;f[f.indexOf(x)]=null},
@@ -186,7 +263,113 @@ nothing2:(a,c,{b})=>{let p=P[cur],q=P[1-cur],y=find(b);take(p.hand,a);take(q.han
 past:(x,c,{w})=>{take(P[w].deck,x);P[w].seal.push({c:x,ret:turn+1});if(w==cur)takePast(1-cur,c)}};
 function choose(c,items,op){if(!items.length){msg="Uygun kart yok.";phase="play";return render()}if(S.bot&&cur==1&&!P.human){c.used=true;OPS[op]([...items].sort((a,b)=>op=="fear1"?a.p-b.p:b.p-a.p)[0],c);check();return render()}phase="pick";P.pick={c:c.id,items:ids(items),op};render()}
 function picked(i){let q=P.pick,c=find(q.c);P.pick=null;phase="play";c.used=true;still=-1;OPS[q.op](find(q.items[i]),c,q.ctx);sel=null;check();if(P.own!=null&&phase=="play")return resolve();render()}
-function summon(x){let p=P[cur],s=p.field.indexOf(null);if(s<0)return msg="Sahada boş yuva yok.";for(let a of [p.deck,p.grave,p.hand]){let i=a.indexOf(x);if(i>=0)a.splice(i,1)}p.field[s]=x;x.open=true;x.entries++;auto(x,/\(zorunlu\)/i)}
+Object.assign(OPS,{secyok:x=>kill(1-cur,x),secsifir:x=>{x.base??=x.p;x.p=0},xguc:(x,c)=>{x.base??=x.p;x.p*=+active(c).split(":")[1]},
+element:(x,c)=>{let E=e=>String(e).toLowerCase().split(/[\/,+&]/).map(v=>v.trim()),sel=E(x.el);P.forEach((z,i)=>z.field.forEach(y=>{if(y&&!immune(y,c)&&E(y.el).some(v=>sel.includes(v)))kill(i,y)}))}});
+function costPool(c){let p=P[cur];return p.field.filter(x=>x&&(x!=c||c.pay?.n>4||active(c)?.startsWith("bedel:5")))}
+Object.assign(OPS,{gucal:(x,c)=>{let n=x.p;kill(cur,x);c.base??=c.p;c.p+=n},
+bedel:(x,c)=>{let p=P[cur],q=P[1-cur],y=c.pay;y.sum+=x.lv;let i=p.field.indexOf(x);if(y.d=="heaven"){p.field[i]=null;q.hand.push(x)}else kill(cur,x);
+if(--y.n>0)return choose(c,costPool(c),"bedel");
+let foe=q.field.filter(z=>z&&!immune(z,c));
+if(y.d=="secyok"||y.d=="iptal")return choose(c,foe,y.d);
+if(y.d=="dirilt")return choose(c,p.grave,"dirilt");
+if(y.d=="hell")return choose(c,[...p.grave,...foe],"hell");
+if(y.d=="heaven")return choose(c,q.hand,"heaven");
+choose(c,[...p.hand,...p.deck].filter(z=>z.lv==y.sum),"cagir")},
+hell:x=>{let f=P[1-cur].field,i=f.indexOf(x);if(i>=0){f[i]=null;P[cur].hand.push(x)}summon(x)},
+heaven:x=>{take(P[1-cur].hand,x);P[cur].hand.push(x);summon(x)}});
+function numPool(c){let f=P[cur].field.filter(x=>x&&x!=c&&num(x)>0),can=(l,t)=>t==0||l.some((x,i)=>num(x)<=t&&can(l.slice(i+1),t-num(x)));return f.filter(x=>can(f.filter(y=>y!=x),5-c.pay.sum-num(x)))}
+Object.assign(OPS,{dokuz1:(x,c)=>{summon(x);x.guard=c.id;choose(c,P[cur].hand.filter(y=>num(y)>=0&&combo([x,y],9)),"dokuz2")},dokuz2:(x,c)=>{summon(x);x.guard=c.id},
+ver:(x,c)=>{x.fx0??=x.fx||"";x.fx=(x.fx||"")+";"+active(c).slice(4).replace("=",":")},iki:x=>{x.base??=x.p;x.p=P[cur].field.includes(x)?x.p*2:Math.floor(x.p/2)},
+bes:(x,c)=>{c.pay.sum+=num(x);kill(cur,x);if(c.pay.sum<5)return choose(c,numPool(c),"bes");c.base??=c.p;c.p*=2}});
+function targets(c){let p=P[cur],k=c.pk.k;if(k=="al")return p.hand.length<99?p.grave:[];if(k=="canlandir")return p.field.includes(null)?p.grave:[];if(k=="cal"&&!p.field.includes(null))return[];return P[1-cur].field.filter(x=>x&&!immune(x,c)&&!c.pk.done?.includes(x.id))}
+function handFor(c){return P[cur].field.includes(null)?P[cur].hand.filter(x=>x!=c&&new RegExp(c.pk.d,"i").test(x.el+" "+x.k+" "+x.n)):[]}
+Object.assign(OPS,{
+sec:(x,c)=>{let p=P[cur],o=1-cur,q=P[o],{k,v,d}=c.pk,i=q.field.indexOf(x),reset=()=>{x.p=x.base??x.p;x.open=true;x.used=false};
+if(k=="al")p.hand.push(take(p.grave,x));else if(k=="canlandir")summon(x);else if(k=="yoket")kill(o,x);
+else if(k=="muhur"){q.field[i]=null;reset();if(d)q.seal.push({c:x,ret:turn+2*d})}
+else if(k=="cal"){q.field[i]=null;p.field[p.field.indexOf(null)]=x}
+else if(k=="iade"){q.field[i]=null;reset();q.hand.push(x)}
+else{x.base??=x.p;x.p=k=="sifirla"?0:k=="yari"?Math.floor(x.p/2):Math.max(0,x.p-v)}
+(c.pk.done??=[]).push(x.id);if(--c.pk.n>0){let l=targets(c);if(l.length)return choose(c,l,"sec")}},
+cagirn:(x,c)=>{summon(x);if(c.pk.zero){x.base??=x.p;x.p=0}if(--c.pk.n>0){let l=handFor(c);if(l.length)return choose(c,l,"cagirn")}},
+gel:x=>{P.forEach(z=>{let i=z.field.indexOf(x);if(i>=0)z.field[i]=null;i=z.grave.indexOf(x);if(i>=0)z.grave.splice(i,1)});P[cur].hand.push(x);summon(x)},
+yolla:x=>{let q=P[1-cur];take(P[cur].hand,x);q.field[q.field.indexOf(null)]=x;x.open=true},
+elcal:(x,c)=>{c.el=x.el;x.el="Unknown"},
+mezarcagir:(x,c,{o})=>{let z=P[o],s=z.field.indexOf(null);if(s<0)return;for(let a of[z.hand,z.deck,z.grave]){let i=a.indexOf(x);if(i>=0){a.splice(i,1);z.field[s]=x;x.open=true;x.entries++;return}}}});
+function named(c){let p=P[cur];return p.field.includes(null)?[...p.hand,...p.deck].filter(x=>c.pk.names.some(n=>is(x,n))):[]}
+function elems(c){let p=P[cur];return p.field.includes(null)?c.pk.src.flatMap(a=>p[a]).filter(x=>x!=c&&c.pk.left.some(e=>x.el.toLowerCase().includes(e))):[]}
+Object.assign(OPS,{
+cry:x=>{let p=P[cur];if(p.grave.includes(x))summon(x);else if(p.field.includes(x)){x.base??=x.p;x.p*=10}else kill(1-cur,x)},
+isim:(x,c)=>{let p=P[cur];p.deck.includes(x)?take(p.deck,x):take(p.hand,x);p.hand.push(x);summon(x);c.pk.names=c.pk.names.filter(n=>!is(x,n));if(is(c,"hope raven"))P.forEach(z=>z.field.forEach(y=>{if(y&&y!=c){y.base??=y.p;y.p=0}}));if(named(c).length)return choose(c,named(c),"isim")},
+elem:(x,c)=>{let p=P[cur];if(p.deck.includes(x)){take(p.deck,x);p.hand.push(x)}summon(x);let e=c.pk.left.find(e=>x.el.toLowerCase().includes(e));c.pk.left=c.pk.left.filter(v=>v!=e);if(elems(c).length)return choose(c,elems(c),"elem")},
+sans:x=>{let q=P[1-cur];q.grave.push(...q.deck.splice(0,x.lv))},
+lvg:(x,c)=>{x.base??=x.p;x.p=Math.max(0,x.p+x.lv*+active(c).split(":")[1])}});
+function elsec(el){let c=find(P.lk),q=P[1-cur];phase="play";if(P.et){let x=find(P.et.id),seal=P.et.seal;P.et=null;x.el=el;let i=q.field.indexOf(x);if(seal&&i>=0){q.field[i]=null;q.seal.push({c:x,ret:turn+2})}check();return render()}let l=q.field.filter(x=>x&&x.el.includes(el));
+if(l.length)return choose(c,l,"mill");c.pk={n:3};return choose(c,P[cur].field.filter(Boolean),"kayip")}
+Object.assign(OPS,{
+pal:(x,c)=>{let p=P[cur];take(p.deck,x);p.hand.push(x);choose(c,p.hand.filter(y=>y!=x&&y!=c),"pver")},
+pver:(x,c)=>{let p=P[cur];take(p.hand,x);p.deck.push(x);if(--c.pk.n>0&&p.deck.length)return choose(c,p.deck,"pal");shuffle(p.deck)},
+vyok:(x,c)=>{kill(1-cur,x);let l=P[1-cur].field.filter(Boolean);if(--c.pk.n>0&&l.length)return choose(c,l,"vyok")},
+gizle:(x,c)=>{c.secret=x.id;c.used=true;ask(1-cur,c,P[cur].hand.filter(y=>y!=c),"tahminet",true)},
+tahminet:(x,c)=>{if(x.id==c.secret){msg="Rakip bildi.";return kill(cur,c)}menu_ac(c,[["cek","Kart çek"],["sil","Rakip kartları mezara"],["x10","Bir karta x10 güç"]])},
+ebedi:(x,c)=>{x.ever=1},
+sakla:x=>P.forEach((z,i)=>{if(i!=cur)z.field.forEach(y=>{if(y&&y!=x)kill(i,y)})}),
+ad:(x,c)=>{c.n0??=c.n;c.n=x.n},
+lvhedef:(x,c)=>{P.mx=x.id;menu_ac(c,[...Array(16)].map((_,i)=>[i+1,i<15?"Lvl "+(i+1):"MAX"]))},
+ver1:x=>{take(P[cur].hand,x);P[1-cur].hand.push(x)},
+x10:x=>{x.base??=x.p;x.p*=10},
+carp:x=>{let p=P[cur];p.grave.push(take(p.hand,x));P.forEach((z,i)=>z.field.forEach(y=>{if(y&&y.lv==x.lv)kill(i,y)}))},
+deg:(x,c)=>{let p=P[cur];if(x.lv<=c.pk.n){c.pk.n-=x.lv;p.deck.push(take(p.grave,x))}let l=p.grave.filter(y=>y.lv<=c.pk.n&&y!=c);if(c.pk.n>0&&l.length)return choose(c,l,"deg")},
+elhedef:(x,c)=>{P.lk=c.id;P.et={id:x.id,seal:c.pk.seal};if(S.bot&&cur==1)return elsec("Fire");phase="elsec";render()},
+ye:(x,c)=>{c.base??=c.p;c.p+=x.p;kill(cur,x);let l=P[cur].field.filter(y=>y&&y!=c);if(--c.pk.n>0&&l.length)return choose(c,l,"ye")},
+ye1:(x,c)=>{c.base??=c.p;c.p+=x.p;kill(cur,x)},
+hbd:x=>{let q=P[1-cur];P[cur].hand.push(take(q.hand,x))},
+bol:x=>{x.base??=x.p;x.p=Math.floor(x.p/x.el.split(",").length)},
+sil:x=>P.forEach(z=>{let i=z.field.indexOf(x);if(i>=0)z.field[i]=null}),
+calfx:(x,c)=>{c.fx0??=c.fx;c.fx=x.fx;c.used=false;kill(1-cur,x)},
+don:(x,c)=>{c.fx0??=c.fx;Object.assign(c,{el:x.el,k:x.k,lv:x.lv,p:x.p,fx:x.fx,t:x.t})},
+ikisi:(x,c)=>{kill(cur,x);let q=P[1-cur],l=q.field.filter(Boolean);if(l.length)return ask(1-cur,c,l,"rakipver")},
+rakipver:x=>kill(1-cur,x),
+dirilt10:(x,c,{o})=>{let z=P[o];kill(o,x);let i=z.grave.indexOf(c),s=z.field.indexOf(null);if(i>=0&&s>=0){z.grave.splice(i,1);z.field[s]=c;c.open=true;c.base??=c.p;c.p*=10}},
+lw2:(x,c)=>{let p=P[cur];p.field.includes(x)?kill(cur,x):p.grave.push(take(p.hand,x));c.pk.sent.push(x.id);let l=lw(c);if(--c.pk.n>0&&l.length)return choose(c,l,"lw2");return OPS.lwson(c)},
+lwson:c=>{let q=P[1-cur];q.field.filter(x=>x&&!immune(x,c)&&x.el.includes(c.pk.E)).forEach(x=>{c.pk.sent.push(x.id);kill(1-cur,x)});check();let l=P.flatMap(z=>z.grave).filter(x=>c.pk.sent.includes(x.id));if(l.length)return choose(c,l,"ustune")},
+ustune:x=>{P.forEach(z=>{let i=z.grave.indexOf(x);if(i>=0)z.grave.splice(i,1)});P[1-cur].deck.unshift(x)},
+fyok:(x,c)=>{c.used=true;if(x)kill(1-cur,x);let l=P.flatMap(z=>z.field).filter(y=>y&&y!=c&&active(y));if(l.length)return choose(c,l,"fyan");render()},
+fyan:(x,c)=>{c.fx0??=c.fx;c.fx=x.fx+";saldiri:2";c.used=false},
+dbedel:(x,c)=>{let p=P[cur];p.field.includes(x)?kill(cur,x):p.grave.push(take(p.hand,x));let l=P.flatMap(z=>z.field).filter(y=>y&&y!=c);if(l.length)return choose(c,l,"dguc")},
+dguc:(x,c)=>{c.temp=(c.temp||0)+x.p;c.p+=x.p},
+peri1:(x,c)=>{kill(1-cur,x);let l=P[1-cur].field.filter(y=>y&&!immune(y,c));if(l.length&&P[cur].field.includes(null))return choose(c,l,"peri2")},
+peri2:x=>{let q=P[1-cur],f=P[cur].field;q.field[q.field.indexOf(x)]=null;f[f.indexOf(null)]=x},
+timus1:(x,c)=>{OPS.iptal(x,c);let l=P[1-cur].field.filter(y=>y&&!immune(y,c));if(l.length)return choose(c,l,"iptal")},
+iron1:(x,c)=>{let f=x.fx;kill(cur,x);if(f){c.fx=f;c.ironfx=1;c.used=false}},
+al_mezar:x=>{take(P[cur].grave,x);P[cur].hand.push(x)},zarae:(x,c)=>{c.fx0??=c.fx;c.fx=x.fx;kill(cur,x);c.used=false},
+degis:(x,c)=>{let k=c.pk.key,a=c[k];if(k=="p"){c.base??=c.p;x.base??=x.p}else{c.fx0??=c.fx;x.fx0??=x.fx}c[k]=x[k];x[k]=a},
+al_deste:x=>{take(P[cur].deck,x);P[cur].hand.push(x)},
+lvlg:x=>{x.base??=x.p;x.p+=1000*P.flatMap(z=>z.field).reduce((r,y)=>r+(y?y.lv:0),0)},elyok:x=>{let q=P[1-cur];q.grave.push(take(q.hand,x))},kurban:x=>kill(cur,x),mill:x=>{let q=P[1-cur];q.grave.push(...q.deck.splice(0,x.lv))},
+kayip:(x,c)=>{kill(cur,x);let l=P[cur].field.filter(Boolean);if(--c.pk.n>0&&l.length)return choose(c,l,"kayip")},
+kili:(x,c)=>{x.base??=x.p;x.p+=c.p;kill(cur,c)},
+prank:(x,c)=>{let{n,el,k,lv,p,t,fx}=c;Object.assign(x,{n,el,k,lv,p,t,fx,base:undefined})},
+six1:(x,c)=>{c.six=x.p;choose(c,P[1-cur].hand,"six2")},
+six2:(x,c)=>{let q=P[1-cur];if(c.six>=x.p)q.grave.push(take(q.hand,x));else msg="Güç yetmedi."},
+infs:x=>{x.inf=1},
+eight:(x,c)=>{let p=P[cur];p.grave.includes(x)?take(p.grave,x):take(p.hand,x);p.field[p.field.indexOf(null)]=x;x.open=true;c.base??=c.p;c.p=Math.max(0,c.p-4000)},
+kara:x=>{let i=P[0].field.indexOf(x);kill(i>=0?0:1,x)},
+ejder:(x,c,{o})=>OPS.mezarcagir(x,c,{o}),
+asit:(x,c,{o})=>{kill(o,x);let z=P[o],i=z.grave.indexOf(c),s=z.field.indexOf(null);if(i>=0&&s>=0){z.grave.splice(i,1);z.field[s]=c;c.open=true;c.base??=c.p;c.p*=2}}});
+const flower=()=>P?.some(z=>z.field.some(x=>x&&!x.mute&&is(x,"hate flower")));
+function menu_ac(c,opts){P.menu={id:c.id,opts};if(S.bot&&cur==1)return menu(opts[0][0]);phase="menu";render()}
+function menu(v){let c=find(P.menu.id),p=P[cur];P.menu=null;phase="play";c.used=true;
+if(P.mx){let x=find(P.mx);P.mx=null;x.lv0??=x.lv;x.lv=+v;return render()}
+if(v=="cek"){draw1(p);return render()}
+if(v=="sil"){P[1-cur].field.filter(Boolean).forEach(x=>kill(1-cur,x));check();return render()}
+if(v=="koy")return choose(c,p.field.includes(null)?p.hand.filter(x=>x!=c&&x.lv<=5):[],"cagir");
+if(v=="x10")return choose(c,p.field.filter(Boolean),"x10");
+let l=p.hand.filter(x=>x!=c&&/light/i.test(x.el));if(l.length)return choose(c,l,"ver1");
+let i=p.field.indexOf(c),q=P[1-cur],j=q.field.indexOf(null);if(i>=0&&j>=0){p.field[i]=null;q.field[j]=c}render()}
+const sans2=o=>{let z=P[o],h=z.hand.find(x=>is(x,"second chance"));if(h){z.grave.push(take(z.hand,h));return true}let i=z.field.findIndex(x=>x&&is(x,"second chance"));if(i<0)return false;z.grave.push(z.field[i]);z.field[i]=null;return true};
+const lw=c=>[...P[cur].hand,...P[cur].field.filter(x=>x&&x!=c)].filter(x=>x.el.includes(c.pk.E));
+const iron=x=>["eyes of card","card hand","hell feet","destroyer feet"].some(n=>is(x,n));
+function summon(x){if(is(x,"nima dhenix"))return msg="Nima Dhenix özel çağrılamaz.";let p=P[cur],s=p.field.indexOf(null);if(flower())return msg="Hate Flower: özel çağırma yok.";if(s<0)return msg="Sahada boş yuva yok.";for(let a of [p.deck,p.grave,p.hand]){let i=a.indexOf(x);if(i>=0)a.splice(i,1)}p.field[s]=x;x.open=true;x.entries++;auto(x,/\(zorunlu\)/i)}
 // Zincir: son eklenen ilk çözülür. P.own = turun sahibi
 function start_chain(link){P.chain=[link];P.own=cur;offer()}
 function offer(){let last=P.chain.at(-1),o=1-last.who,q=P[o],free=x=>x&&!x.used&&!P.chain.some(l=>l.id==x.id);
@@ -225,8 +408,35 @@ Future Warrior Past|Dark|Human|1|400|Bunu mezara yolla; iki taraftan 1 kart müh
 Future Warrior Unlucky|Dark|Human|1|150|Desteden bir kartı mezara yolla. (zorunlu)|unlucky|6|
 Future Warrior Winner|Light|Mechanic|3|500|Mezardan 1 kart çağır. (zorunlu)|dirilt|7|`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,no,m]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,no:+no,multi:m,req:"",r:"Common"}});
 DB.push(...NEW);
+DB.push(...`Hope Cube|Light|Item|11|0|CIGP
+Mutanty|Unknown|Monster|3|1800|CIGP
+Trixium|Water|Human|7|10000|CIGP||UnCommon
+Void solider|Dark|Monster|4|1500|CIGP
+Angel mahmut|Light|Human|11|1024000|||SuperRare
+Best warrior|Air|Human|8|128000|||Rare
+Burning skeleton|Fire, Bone|Skeleton|5.5|5000|||UnCommon
+Cop mahmut|Light|Human|4|8000|||UnCommon
+Cross sans|Bone|Skeleton|10|2000
+Cross soldier|Dark|Ghost|6|5200|||UnCommon
+Devil mahmut|Dark|Human|12|5120000|||SuperRare
+God mahmut|Unknown|Human|13|10000000|||SuperRare
+Golem|Dirt|Monster|7|5555|||UnCommon
+Guard mahmut|Dirt|Human|5|16000|||Uncommon
+Head|Unknown|Human|0|500
+Head and foot|Unknown|Human|1|1000
+Heart stealer|Dirt|Monster|5|5000|||Uncommon
+La Foddu Chesso|Plant|Item|2|70
+La Foddu Doughy|Plant|Item|1|20
+La Foddu Lecture|Plant|Item|1|50
+La Foddu Tomato|Plant|Item|2|90
+Last sword|Acid|Human|7|64000|||Rare
+Mahmut king|Special|Human|9|256000|||Rare
+Nightmare sans|Dark|Skeleton|4|3000
+Phoenix mahmut|Fire|Human|10|512000|||SuperRare
+Spabact|Bacteria|Micro|5|19450|||Uncommon
+Time|Unknown|Item|11|1708363|Limited(2)||SuperRare`.split("\n").map(s=>{let [n,el,k,lv,p,t="",req="",r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,req,fx:"",r:r||"Common",max:t=="Limited(2)"?2:3}}));
 const fw=x=>x&&x.n.toLowerCase().startsWith("future warrior");
-const immune=(x,c)=>x.open&&((is(x,"air hero")&&c.p<9000)||(is(x,"future of suffer")&&x!=c));
+const immune=(x,c)=>x.open&&(is(x,"level god")||is(x,"le foddu brick")||is(x,"virtual world")||(is(x,"air hero")&&c.p<9000)||(is(x,"future of suffer")&&x!=c)||P.some(z=>z.field.includes(x)&&z.field.some(y=>y&&y!=x&&!y.mute&&is(y,"illusion of numbers"))));
 const numOf=c=>c.no||Math.max(0,num(c));
 function materials(c){let p=P[cur],all=[...p.field.filter(Boolean),...p.hand.filter(x=>x!=c)];
 if(c.multi=="sum12"){let m=all.filter(x=>fw(x)&&x.no);for(let b=1;b<1<<m.length;b++){let q=m.filter((_,i)=>b>>i&1);if(q.reduce((s,x)=>s+x.no,0)==12)return q}return null}
@@ -253,6 +463,240 @@ takePast(cur,c);sel=null;render();return true}
 else if(k=="unlucky"){if(p.deck.length)p.grave.push(rnd(p.deck))}
 else return false;
 c.used=true;sel=null;still=-1;check();render();return true}
+DB.push(...`Moon Guard|Light|Monster|10|10000|3 kez saldırır.|saldiri:3|Rare
+Electro Chark|Electric|Fish|3|3500|2 kez saldırılırsa yok olur.|dayanik:2|UnCommon
+Acid Dragon|Acid|Monster|9|2500|Bir kart yok et.|secyok|Rare
+Ink Sans|Light, Bone|Skeleton|7|2500|Bir kart canlandırır.|dirilt|Rare
+Frisk Stone|Dirt|Item|3|100|1 kart çek ve çağır. CIGP|cekcagir|Rare
+Kromozom Y|Bacteria|Micro|2|500|Desteden bakteri kart çağır.|cagirf:deck:bacteria|Common
+Kromozom W|Bacteria|Micro|2|500|Elden bakteri kart çağır.|cagirf:hand:bacteria|Common
+Kromozom Z|Bacteria|Micro|2|500|Elden bakteri kart çağır.|cagirf:hand:bacteria|Common
+Kromozom 0|Bacteria|Micro|2|500|Mezardan bakteri kart çağır.|cagirf:grave:bacteria|Common
+Kromozom X|Bacteria|Micro|2|500|Desteden bakteri kart çağır.|cagirf:deck:bacteria|Common
+Bait Worm|Water|Fish|1|80|Elden balık kartı çağır.|cagirf:hand:fish|UnCommon
+Demon Sword|Blood|Item|6|1000|Bir kartın power'ı x5. CIGP|xguc:5|UnCommon
+Destroyer Feet|Dirt|Human|2|460|Bir kartın power'ı 0 olur.|secsifir|UnCommon
+Elemental Destroyer|Dark|Half Human|13|500|1 element seçilir, o elementteki tüm kartlar mezara gider.|element|SuperRare
+Voiking|Air|Animal|10|2020|Bir kart işlevsiz olur.|iptal|Rare`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r,req:""}}));
+DB.push(...`Heart Knife|Blood|Item|3|70|Bir kartı feda et, gücünü al.|gucal||UnCommon
+Hell Contract|Fire|Demon|5|2000|2 kartı mezara yolla; mezardan veya rakip sahadan kart çağır.|bedel:2:hell||Common
+Heaven Contract|Water|Nature|5|1|2 kartını rakibe ver, rakibin elinden bir kart çağır.|bedel:2:heaven||Common
+CIGP Rune|Dark|Item|0|100|2 kart feda et, toplam levele eşit kart çağır. CIGP|bedel:2:rune||UltraRare
+Four|Electric|Mechanic|4|8000|2 kart yok et. number 4|yoket:2||Rare
+%30 Demon|Dirt|Demon|3|6000|3 kart mezara yollayarak 1 kart yok et.|bedel:3:secyok|Demon|UnCommon
+%20 Demon|Venom|Demon|2|1500|5 kart mezara yollayarak 1 kart canlandır.|bedel:5:dirilt|Human|Common
+Nima Dowocast|Wood, Dark|Animal|5|500|Bir kartı mezara yollayarak efekt iptal et.|bedel:1:iptal||UnCommon`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,req,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,req,r}}));
+DB.push(...`One|Bone|Monster|1|100|Saldırırsa veya saldırıya uğrarsa iki kart da ele döner. number 1||UnCommon
+Two|Dirt|Monster|2|2000|Bir kartın gücünü yarıya indirir veya ikiye katlar. number 2|iki|Common
+Five|Bone|Monster|5|2500|Toplamı 5 eden numaralı kartları mezara yollayıp x2 güç kazanır. number 5|bes|UnCommon
+Seven|Fire|Monster|7|3500|Aynı elementteki kartları bir tur mühürler. number 7|yedi|Rare
+Zero|Light|Monster|0|0|Mezara yollayıp istediğin numaralı kartı çağır. number 0|sifir|Rare`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r,req:""}}));
+const plain=attack;attack=function(t){let a=sel;if(![a,t].some(x=>is(x,"one")&&!x.mute))return plain(t);a.atk=true;[a,t].forEach(x=>P.forEach(z=>{let i=z.field.indexOf(x);if(i>=0){z.field[i]=null;x.p=x.base??x.p;x.open=true;x.used=false;z.hand.push(x)}}));sel=null;still=-1;msg="One: iki kart da ele döndü.";check();render()};
+DB.push(...`Nine|Dark|Monster|9|9000|Elden toplamı/farkı 9 eden 2 kart çağır; Nine sahadayken yok edilemezler. number 9|dokuz|SuperRare
+PolIce|Unknown|Item|11|950|1 kartı 3 tur mühürle.|muhur:1:3|UnCommon
+Electro Bear|Electric|Mechanic|9|3400|1 tur rakip saldıramaz. Mezara giderse de rakip 1 tur saldıramaz.|dur|Rare
+Secret Knight|Unknown|Human|12|1200|Bir kartı 2 de yok edilir yap.|ver:dayanik=2|UnCommon
+Speed Slime|Air|Slime|9|350|Bir kart 2 kez saldırabilir.|ver:saldiri=2|UnCommon
+Bendy|Dark|Demon|2|350|Bu kartla beraber bir kart daha çağrılabilir.|cagir|Common
+Lovely Eris|Air|Fairy|4|250|Bu kart mezara giderse 2 kart çek.||UnCommon
+Lovely Veliitra|Light|Fairy|6|2250|Bu kart mezara giderse elden bir kart çağır.||Common
+Soul|Light|Ghost|5|1000|Bu kart mezara giderse mezardan bir soul kartı çağır.||SuperRare
+Crazy Eymen|Blood|Human|4|750|Bu kart mezara giderse Crazy demon eymen çağrılır.||UnCommon
+Eymen|Fire|Human|3|350|Bu kart mezara giderse Demon eymen çağrılır; Efe mezarda ise Crazy eymen. CIGP||UnCommon
+Crazy Demon Eymen|Blood|Demon|9|2200|2 tur x2 power kazanır. CIGP||Rare
+Demon Eymen|Blood|Demon|8|1600|2 tur x2 power kazanır. CIGP||UnCommon`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r,req:""}}));
+const hit=attack;attack=function(t){let a=sel;if(t&&!t.mute&&(is(t,"hate flower")||is(t,"stary night angel")&&t.p>0)){a.atk=true;if(is(t,"stary night angel")){t.base??=t.p;t.p=Math.max(0,t.p-1000)}sel=null;still=-1;msg="Saldırı engellendi.";return render()}return hit(t)};
+const reap=attack;attack=function(t){let a=sel,q=P[1-cur],had=t&&q.field.includes(t);let r=reap(t);if(had&&a&&/^over (despair|hope)/i.test(a.n)&&!q.field.includes(t))q.grave.push(...q.deck.splice(0,1));return r};
+const guard=attack;attack=function(t){let a=sel,n=P[1-cur].field.find(x=>x&&!x.mute&&is(x,"nima râ")&&x.turn!==turn);if(n){n.turn=turn;a.atk=true;sel=null;still=-1;msg="Nima Râ saldırıyı engelledi.";return render()}return guard(t)};
+const place0=place;place=function(...a){let c=sel;if(c&&is(c,"illusion of numbers")&&!P[cur].field.some(Boolean)){msg="Feda için sahada kart gerekli.";return render()}place0(...a);if(c&&is(c,"illusion of numbers")&&P[cur].field.includes(c))choose(c,P[cur].field.filter(x=>x&&x!=c),"kurban")};
+const slay=kill;kill=function(o,c){let z=P[o];if(!z.field.includes(c)||(c.guard&&P.some(q=>q.field.some(x=>x&&x.id==c.guard))))return;if(c.ever||is(c,"eternity happiness"))return;if(!is(c,"second chance")&&sans2(o)){msg="Second Chance: "+c.n+" kurtuldu.";return}slay(o,c);if(c.n0){c.n=c.n0;delete c.n0}if(c.lv0!=null){c.lv=c.lv0;delete c.lv0}c.guard=0;if(c.fx0!=null)c.fx=c.fx0;if(c.mute)return;
+let put=(from,f)=>(P.q??=[]).push({o,id:c.id,from,f}),all=["hand","deck","grave"];
+if(is(c,"lovely eris")){draw1(z);draw1(z)}
+if(is(c,"lovely veliitra"))put(["hand"],y=>num(y)<99);
+if(is(c,"soul"))put(["grave"],soul);
+if(is(c,"crazy eymen"))put(all,y=>is(y,"crazy demon eymen"));
+if(is(c,"eymen"))put(all,y=>is(y,z.grave.some(e=>is(e,"efe"))?"crazy eymen":"demon eymen"));
+if(is(c,"baby skeleton"))put(["hand","deck"],y=>/skeleton/i.test(y.k));
+if(is(c,"perfect heros"))["raven","aiden","zara"].forEach(n=>put(all,y=>is(y,n)));
+if(is(c,"acid hero")&&z.field.some(Boolean))(P.q??=[]).push({o,id:c.id,from:["field"],f:Boolean,op:"asit"});
+if(is(c,"sans")||is(c,"gaster"))P.forEach(q=>{if(["sans","gaster"].every(n=>q.grave.some(x=>is(x,n))))q.field.forEach(x=>{if(x&&is(x,"papy")&&!x.ten){x.ten=1;x.base??=x.p;x.p*=10}})});
+if(is(c,"efe"))put(all,y=>is(y,"evgiza"));
+if(is(c,"dark lord"))(P.q??=[]).push({o,id:c.id,from:["field"],f:y=>/dark/i.test(y.el),op:"dirilt10"});
+if(is(c,"fish of darkness"))put(all,y=>y.lv<=2&&y.k=="Monster");
+if(is(c,"wall slime")||is(c,"determined flower"))(P.back??=[]).push({o,id:c.id});
+if(is(c,"grass dragon")){let i=z.grave.indexOf(c);if(i>=0){z.deck.push(...z.grave.splice(i,1),...z.grave.splice(-5));shuffle(z.deck);draw1(z)}}
+if(is(c,"electro bear"))P[1-o].lock=true};
+const paint=render;render=function(){while(phase=="play"&&P?.q?.length&&!P.chain?.length){let {o,id,from,f,t,op}=P.q.shift(),z=P[t??o],c=find(id),l=from.flatMap(a=>z[a]).filter(y=>y!=c&&f(y));if(l.length&&z.field.includes(null))return ask(o,c,l,op||"mezarcagir",false,{o})}
+if(phase=="play"&&P?.[0]?.field){let on=flower();P.forEach((z,i)=>{z.field.forEach(c=>{if(!c)return;if(c.inf)c.used=false;if(on&&!is(c,"hate flower")){c.hf??=c.p;c.p=0}else if(!on&&c.hf!=null){c.p=c.hf;delete c.hf}});
+let d=z.hand.find(x=>is(x,"grass dragon"));if(d&&i==cur&&!P.q?.length&&P.gd!=turn&&z.field.filter(x=>x&&!P.prev?.includes(x.id)).length>=3&&z.field.includes(null)){P.gd=turn;(P.q??=[]).push({o:i,id:d.id,from:["hand"],f:y=>y==d,op:"ejder"});return render()}})}paint()};
+const grow=begin;begin=function(){grow();let p=P[cur];p.field.forEach(c=>{if(!c||c.mute)return;let s=p.field.indexOf(null);
+if(is(c,"e. coli")&&s>=0)p.field[s]={...mk({n:"Bacteria Token",el:"Bacteria",k:"Micro",lv:1,p:100,t:"Token",fx:"",r:"Common",req:""}),open:true};
+if(is(c,"poison hero")){c.guard=c.id;c.age=(c.age||0)+1;if(c.age==3)P.forEach((z,i)=>z.field.forEach(y=>{if(y&&y!=c)kill(i,y)}))}})};
+const dark=begin;begin=function(){P.prev=P.flatMap(z=>z.field.filter(Boolean).map(x=>x.id));dark();P[cur].field.forEach(c=>{if(c&&!c.mute&&is(c,"dark hero")){let y=Math.random()<.5;(P.q??=[]).push({o:cur,id:c.id,t:y?cur:1-cur,from:["field"],f:Boolean,op:"kara"});msg=y?"Yazı: senin kartın.":"Tura: rakibin kartı."}});render()};
+const tick=begin;begin=function(){tick();P[cur].field.forEach(c=>{if(!c||c.mute)return;if(is(c,"planet hero")){c.base??=c.p;c.p+=1500}if(is(c,"patient soul")&&c.seen&&!c.atk){c.base??=c.p;c.p*=2}c.seen=1});render()};
+const rise=begin;begin=function(){rise();P.back=(P.back||[]).filter(({o,id})=>{let z=P[o],i=z.grave.findIndex(x=>x.id==id),s=z.field.indexOf(null);if(i<0)return false;if(s<0)return true;z.field[s]=z.grave.splice(i,1)[0];z.field[s].open=true;return false});
+P[cur].field.forEach(c=>{if(c?.ironfx){c.fx="iron";c.ironfx=0}});render()};
+const hurt=attack;attack=function(t){if(t&&is(t,"planet hero")){sel.atk=true;t.p-=1500;if(t.p<=0)kill(1-cur,t);sel=null;still=-1;return render()}return hurt(t)};
+const stop=attack;attack=function(t){if(is(sel,"le foddu brick")||t&&is(t,"le foddu brick")){msg="Le Foddu Brick saldırı işlemez.";return render()}return stop(t)};
+const old=begin;begin=function(){old();P[cur].field.forEach((c,i)=>{if(c&&is(c,"le foddu brick")&&(c.age=(c.age||0)+1)>3)P[cur].field[i]=null});render()};
+const set0=place;place=function(...a){let c=sel,p=P[cur],h=c&&is(c,"eternity happiness")&&p.hand.find(x=>is(x,"happy"));if(c&&is(c,"eternity happiness")&&!h){msg="Elinde Happy olmalı.";return render()}set0(...a);if(!c||!p.field.includes(c))return;if(h){take(p.hand,h);P[1-cur].hand.push(h);return render()}if(P.some(z=>z.field.some(x=>x&&x!=c&&is(x,"point")))&&p.hand.length)choose(c,p.hand,"gom1")};
+OPS.gom1=(x,c)=>{let p=P[cur];p.grave.push(take(p.hand,x));c.used=false};
+// Mirror ve Nima Dhenix: hedef alınınca sahibine sorulur
+for(let op of Object.keys(OPS))if(!["ayna","racagir"].includes(op)){let f=OPS[op];OPS[op]=(x,c,ctx)=>{let o=1-cur,q=P?.[o];if(x&&c&&!c.skip&&q?.field.includes(x)){let m=q.hand.find(y=>is(y,"mirror"))||(is(x,"nima dhenix")?x:null);if(m&&q.field.includes(c)|| m&&P[cur].field.includes(c)){return ask(o,c,[m,c],"ayna",false,{op,t:x.id,m:m.id})}}return f(x,c,ctx)}}
+OPS.ayna=(y,c,{op,t,m})=>{let o=1-cur,q=P[o],x=find(t);if(y.id!=m){c.skip=1;OPS[op](x,c);c.skip=0;return}if(y===x){let i=q.field.indexOf(x);q.field[i]=null;(q.away??=[]).push(x);msg="Nima Dhenix 1 tur oyundan çıktı."}else{q.grave.push(take(q.hand,y));msg="Mirror efekti yansıttı.";c.skip=1;OPS[op](c,c);c.skip=0}};
+OPS.racagir=(x,c,{o})=>{let z=P[o];if(x===c)return;kill(o,x);let i=z.grave.indexOf(c),s=z.field.indexOf(null);if(i>=0&&s>=0){z.grave.splice(i,1);z.field[s]=c;c.open=true}};
+const ra=attack;attack=function(t){let q=P[1-cur],h=q.hand.find(x=>is(x,"nima râ"));if(h&&!q.field.some(x=>x&&is(x,"nima râ"))){q.grave.push(take(q.hand,h));sel.atk=true;sel=null;still=-1;msg="Nima Râ elden saldırıyı engelledi.";let l=q.field.filter(Boolean);return l.length?ask(1-cur,h,[...l,h],"racagir",false,{o:1-cur}):render()}return ra(t)};
+const die=kill;kill=function(o,c){die(o,c);if(!P[o].grave.includes(c))return;if(c.norm)c.died=1;if(is(c,"virtual world"))P.forEach((z,i)=>z.field.forEach(y=>{if(y&&/virtual/i.test(y.k+" "+y.n))kill(i,y)}))};
+const lay2=place;place=function(...a){let c=sel;lay2(...a);if(!c||!P[cur].field.includes(c))return;c.norm=1;if(is(c,"nima dhenix"))P[cur].grave=P[cur].grave.filter(x=>!is(x,"nima dorki polish"))};
+const back=begin;begin=function(){back();let z=P[cur];z.field.forEach(c=>{if(c?.temp){c.p-=c.temp;c.temp=0}});z.away=(z.away||[]).filter(x=>{let i=z.field.indexOf(null);if(i<0)return true;z.field[i]=x;return false});render()};
+const eq=render;render=function(){P?.forEach?.(z=>{let r=z.field?.find(x=>x&&!x.mute&&is(x,"nima râ"));if(r)z.field.forEach(y=>{if(y&&y!=r&&/nima/i.test(y.n)){y.base??=y.p;y.p=r.p}})});eq()};
+// Baby Skeleton ve Sweking
+for(let op of Object.keys(OPS))if(!["ayna","racagir"].includes(op)){let f=OPS[op];OPS[op]=(x,c,ctx)=>{let foe=x&&c&&P?.[1-cur]?.field.includes(x),r=f(x,c,ctx);if(foe&&is(c,"sweking"))c.mark=x.id;if(foe&&is(x,"baby skeleton")&&P[cur].field.includes(c))kill(cur,c);return r}}
+const bite=attack;attack=function(t){let a=sel,o=1-cur,was=t&&is(t,"baby skeleton")&&P[o].field.includes(t),r=bite(t);if(was&&!P[o].field.includes(t)&&P[cur].field.includes(a))kill(cur,a);return r};
+const fall=kill;kill=function(o,c){if(is(c,"light ironmoon")&&!c.mute&&P[o].field.some(x=>x&&iron(x)))return;fall(o,c);if(!P[o].grave.includes(c))return;if(c.bonus){c.p-=c.bonus;c.bonus=0}if(c.mark){let id=c.mark;c.mark=0;P.forEach((z,i)=>z.field.forEach(x=>{if(x&&x.id==id)kill(i,x)}))}};
+const show=render;render=function(){P?.forEach?.(z=>z.field?.forEach(c=>{if(c&&!c.mute&&is(c,"light ironmoon")){let b=1000*z.hand.length+2000*z.field.filter(x=>x&&iron(x)).length;c.p+=b-(c.bonus||0);c.bonus=b}}));show()};
+const opening=begin;begin=function(){opening();P[cur].field.forEach(c=>{if(c&&/demon eymen/i.test(c.n)&&(c.boost||0)<2){c.boost=(c.boost||0)+1;c.base??=c.p;c.p*=2}})};
+DB.push(...`Book|Wood|Item|16|0|3 tane kart çağır.|cagirn:3|Rare
+Inf|Unknown|Planet|16|100000|Mezardan 2 kart çağır.|canlandir:2|Rare
+Papy|Bone|Skeleton|6|300|2 iskelet kartı çağırabilir.|cagirn:2:skeleton|UnCommon
+Fungus Knight|Bacteria|Half Human|3|350|2 bakteri kartı çağırır.|cagirn:2:bacteria|UnCommon
+Hammer|Wood|Item|7|3500|%50 ihtimalle yok eder veya edilir.|cekic|Common
+Last Hope|Light|Magician|4|450|Rakip sahadan veya mezardan bir kart senin sahana geçer.|gel|UltraRare
+Lovely Cruise|Fire|Monster|6|4500|Elinden bir kartı rakip alanına çağır.|yolla|Common
+Element Stealer|Unknown|Half Human|7|2000|Bir kartın elementini çal.|elcal|SuperRare`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r,req:""}}));
+DB.push(...`Cry Goddess|Water|God|9|9500|Bir kart seç: mezardansa canlanır, seninse x10 güç, rakibinse yok olur.|cry|SuperRare
+%100 Demon|Air|Demon|10|100000000|2 Demon kartı çağır, güçleri 0 olur.|yuzde|UltraRare
+Future Dragon Fate of Point|Light|Dragon|8|3700|2 kez saldırır. 1 kart yok et. number 13|yoket:1;saldiri:2|UltraRare
+Poison Hero|Poison|Monster|16|0|3 tur içinde sahadaki kartları yok eder. Yok edilemez.||Rare
+Raven|Nature|Human|2|3000|Aiden kartı çağır. CIGP|isim:aiden|UnCommon
+Hope Raven|Light|Human|13|12000|Aiden, Raven, Zara çağır; diğer kartların gücü 0 olur. CIGP|isim:aiden,raven,zara|SuperRare
+Elemental|Fire, Air, Water, Dirt|Half Human|7|1800|Ateş, su, toprak, hava ve Special element çağır.|elem:s|SuperRare
+Elemental King|Fire, Water, Dirt, Air|Half Human|12|7500|Desteden ateş, su, toprak, hava çağır.|elem:d|UltraRare
+Thing God|Bacteria, Special|God|16|100000|Bakteri kartların gücünü kendine çevirir.|topla|SuperRare
+Luck Knight|Luck|Half Human|3|2000|Rakip kart seç; leveli kadar kart rakip desteden mezara gider.|sans|Rare
+Zean|Bacteria|Micro|3|200|Bir kartın power kopyalar. CIGP|kopya|SuperRare
+Nima Râ|Electric|Animal|6|13500|Nima kartların power'ı bu karta eşitlenir.|nima|Rare
+Hope Of Eye|Light|Fairy|9|4000|Bir kartın gücünü lvl x 100 arttır.|lvg:100|Rare
+Despair Of Darkness|Dark|Fairy|9|4000|Bir kartın gücünü lvl x 100 azalt.|lvg:-100|Rare
+Virtual Cup Snake|Special|Virtual|13|16000|Bu kart ile bir kart daha gelebilir.|cagir|Rare
+Baby Skeleton|Bone|Skeleton|1|1000|Mezara giderse 1 iskelet kartı çağırır.||Common
+Perfect Heros|Light|Human|8|8700|Yok olursa Raven, Aiden, Zara çağrılır. CIGP||Rare
+E. coli|Bacteria|Micro|4|300|Her tur 100 power Bacteria token oluşturur.||Rare
+Hell Feet|Fire|Human|1|100|Sahadayken tüm efektler iptal olur.||UnCommon`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r,req:""}}));
+DB.push(...`Hope Sword|Light|Item|11|10000|Bir kartına sabitlenir, gücünü ona ekler. CIGP|kili|UltraRare
+Dark Hero|Dark|Fairy|16|7000|3 kartı mühürler. Her tur yazı: senin, tura: rakibin kartı yok olur.|muhur:3:3|UltraRare
+Grass Dragon|Nature|Dragon|8|20000|Aynı tur 3 kart çağrılırsa gelir; normal çağrılamaz.||Rare
+Prank Slime|Water|Slime|1|100|Bir kartı kendisine dönüştürür.|prank|Rare
+Illusion Of Numbers|Light|Magician|8|5900|Başka kartı feda ederek çağrılır; sahadaki kartlara efekt koruması verir.||UltraRare
+Stary Night Angel|Dark, Light|Fairy|12|10000|Saldırıyı 1000 güç harcayıp engeller; güç 0 iken 10 kart yok eder.|yildiz|UltraRare
+Six|Water|Animal|6|5000|Bir kartın rakip eldeki karta saldırır. number 6|six|UnCommon
+Acid Hero|Acid|Fairy|16|2500|Bir kart feda edip mezardan 2 kat güçle döner.||SuperRare
+Inf Soul|Special|Magician|12|1945|Bir kartın Special'ı istediğin kadar kullanılır.|infs|UltraRare
+Eight|Dark|Monster|8|16000|Önceki tur sahadan ayrılan kartı geri getirir, 4000 güç kaybeder. number 8|eight|Rare
+Chess God|Bacteria|God|9|450|Her gereksinimi karşılar.||UltraRare
+Hate Flower|Air|Monster|8|4000|Özel çağırma yok, diğer kartların gücü 0, saldırı işlemez. soul||SuperRare`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r,req:""}}));
+DB.push(...`Dark Knight|Dark|Fairy|12|1200|Rakibin elindeki bir kartı yok et.|elyok|Rare
+Eyes Of Card|Air|Human|1|50|Düşman kartı senin sahaya geçer.|cal:1|UnCommon
+Air Knight|Air|Human|9|350|Desteden eline kart ekle.|ara|Common
+Note Book|Unknown|Item|5|550|Desteden eline bir kart al.|ara|UnCommon
+Scp|Light|Monster|1|100|Bir kartı yok et.|secyok|UltraRare
+Virtual Scp|Light|Virtual|2|200|2 kart yok et.|yoket:2|UltraRare
+Meteor|Fire|Planet|13|100000|Düşmanın bir kartını yok et.|secyok|Rare
+Light|Light, Special|Half Human|7|10000|Rakip desteden bir kart yok et.|mill|Rare
+Winged Gun|Air|Item|11|9000|Her tur rakip desteden bir kart yok eder.|mill|Rare
+Capsule Trader|Dark, Special|Demon|4|5505|El değiştir.|eltakas|Rare
+Universe|Dark|Planet|7|1|İstediğin kart 2 kez saldırır.|ver:saldiri=2|UnCommon
+Drawer|Light|Half Human|10|2500|Kart çek.|cek:1|UnCommon
+Trader|Special|Fairy|11|5000|1 kart çağır.|cagir|UnCommon
+Future Warrior Lucky|Light|Human|3|1000|İstediğin 1 kartı eline al. (zorunlu) number 1|ara|SuperRare
+Future Warrior Friend|Light|Human|3|500|Elinden bir kart çağır. (zorunlu) number 5|cagir|Common
+Future Warrior Unlucky|Dark|Human|1|150|Desteden bir kartı mezara yolla. (zorunlu) number 6|gom|SuperRare
+Zara|Electric|Human|2|1000|Eşya kartı çağır. CIGP|cagirn:1:item|UnCommon
+Lavi|Dark|Monster|7|1500|Her tur Dark kart çağır.|cagirn:1:dark|UnCommon
+Sun|Light|Planet|15|100000|Her tur gezegen kartı çağırır.|cagirn:1:planet|SuperRare
+Virtual Restart|Unknown|Virtual|5|0|Elindeki tüm virtual kartları çağır.|cagirn:5:virtual|SuperRare
+Nima Rorki|Dirt, Air|Animal|4|6000|İsminde Nima geçen kart çağırır.|cagirn:1:nima|Rare
+The Grave|Dirt|Item|3|350|Her tur mezardan eline bir kart alınır.|al:1|UltraRare
+Yellow Demon Sword|Blood|Item|7|2000|Bir kartın gücünü x6 yap. CIGP|xguc:6|UnCommon
+Just Believe Yourself|Light|Human|5|1000|Her tur x10 power.|guc:x10|Rare
+Fire Knight|Fire|Human|7|2500|1 kart feda ederek rakip sahadan kart yok et.|bedel:1:secyok|Rare
+Black Hole|Dark|Planet|16|0|Mezar ve sahadaki tüm kartlar atılır.|delik|UltraRare
+Virtual Crash|Dark|Virtual|5|350|Lvl 5 altı mezara gider.|ez:-1|UltraRare
+Reality Crash|Dark|Planet|5|350|Lvl 5 üstü mezara gider.|ez:1|UltraRare
+Efe|Dirt|Human|4|390|Sade kart.||Common`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r,req:""}}).filter(c=>!DB.some(d=>d.n.toLowerCase()==c.n.toLowerCase())));
+DB.push(...`Justice Ghost|Light|Ghost|7|3500|Gücü bundan fazla kartlar yok olur. soul|ust|SuperRare
+Future Efe Genius|Light|Human|6|2800|Kendisinden 2 token çağırır. CIGP|klon|SuperRare
+Future Hero Taro|Electric|Human|15|9500|Güç değişimlerini tersine çevir.|ters|SuperRare
+Over Despair Of Darkness's|Dark|Fairy|10|5000|Kart yok ettiğinde rakip desteden 1 kart mezara gider.||SuperRare
+Over Hope Of Eye's|Light|Fairy|10|5000|Kart yok ettiğinde rakip desteden 1 kart mezara gider.||SuperRare
+Hope Zara|Light|Human|13|4000|Bir kartını mezara yolla ve efektini kullan. CIGP|zarae|SuperRare
+XAiden|Fire|Human|8|30000|Bir kartla attack değiştir. CIGP|degis:p|SuperRare
+XNedai|Water|Ghost|8|10000|Bir kartla Special değiştir. CIGP|degis:fx|Rare
+Godly Monster|Unknown|Monster|7|6500|Kart mühürler. soul|muhur:1:3|SuperRare
+%40 Demon|Bone|Demon|4|24000|Kart yer değiştir.|takas|SuperRare
+Future Efe Depress|Dark|Human|6|3900|Her tur 1 kart yok et. CIGP|yoket:1|SuperRare
+Vidıl|Luck|Human|2|1500|İsminde Hero geçen kartı eline al. 1/2 ıska. CIGP|vidil|Rare
+Strong Slime|Dark|Slime|10|1000|Sahadaki her level için +1000 gücü bir karta ver.|lvlg|Rare
+Lovely Timus|Air|God|5|1900|Bir kartı işlevsizleştir.|iptal|Common
+Patient Soul|Water|Mechanic|7|1000|Saldırmadığı her tur x2 güç. soul||UnCommon
+Planet Hero|Dirt|Planet|16|6000|Her tur +1500 güç.||Rare`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,r]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r,req:""}}).filter(c=>!DB.some(d=>d.n.toLowerCase()==c.n.toLowerCase())));
+for(let [n,o] of Object.entries({"hope of eye":{multi:"lvl3 light+hope illness"},"despair of darkness":{multi:"lvl3 dark+despair wizard"},"hope raven":{multi:"hope cube+raven"},"perfect heros":{multi:"vidıl+raven+aiden+zara"},"future efe genius":{multi:"time+efe"},"future hero taro":{multi:"future warrior+hero"},"over despair of darkness's":{multi:"despair of darkness+light"},"over hope of eye's":{multi:"hope of eye+dark"},"hope zara":{multi:"hope cube+zara"},"hate flower":{multi:"card"},"future efe depress":{multi:"time",gy:"10"},"godly monster":{gy:"soul"},"xaiden":{gy:"aiden"},"xnedai":{gy:"aiden"},"%40 demon":{req:"Demon"}}))DB.forEach(d=>{if(d.n.toLowerCase()==n&&!d.multi)Object.assign(d,o)});
+DB.push(...`Dark Lord|Dark|Slime|8|10000||Dark kart feda ederek x10 güçle canlanır.
+Pertinacious Human|Dark|Human|7|2000||Desteden 3 kart seç ve takas yap. soul
+Cross|Electric|Planet|15|10000|rast|Desteden rastgele 3 kart: 2'si sende kalır, 1'i rakip eline.
+Cross Crash|Electric|Mechanic|5|250|carp|Elinden yolladığın kartın levelindeki kartlar mezara gider.
+Light Knight|Light|Fairy|12|1200|kopya|Efekt kopyala.
+Mirror|Unknown|Item|0|0||Efekt yansıt (elden).
+Nima Dhenix|Dark|Dragon|16|50000||Oyundan 1 turluğuna çıkabilir; güç artırır.
+Justice God|Light|God|15|100000||Sahadayken efekt kullanılamaz.
+World End|Unknown|Item|16|0||Seçilen kartlar dışında her şey mezara gider.
+Virtual World|Electric|Planet|7|5700||Rakip kartların yarısı gider; Earth çağrılır.
+Changer|Light|Magician|0|0|deg|Mezara git; 10 levele kadar kartı mezardan desteye koy. number 0
+Dranster|Dirt|Monster|3|2700|bul:drawer|Destedeki Drawer kartını eline al.
+Le Foddu Brick|Dirt|Item|5|2000||Effect ve saldırı işlemez.
+Plant Hero|Plant|Micro|16|15000|eldeki|Eldeki karta saldırır.
+Second Chance|Luck|Item|0|0||İkinci şans verir.
+Elemental Creator|Light|Magician|3|500|elsec|Bir kartın elementini değiştir.
+Nomi Reven|Water|Fairy|7|3700|elsec:muhur|Element değiştir ve kartı mühürle. CIGP
+Nothing Is Imposible|Unknown|Item|15|1000||3 karttan birini seç, rakip tahmin eder.
+Legend|Light|Item|4|150|ara|Gereken kartlardan birini eline al.
+Light Ironmoon|Light|Human|6|250||Eldeki her kart için +1000 güç.
+Aiden|Dark|Human|2|6000|bul:cigp|Eline CIGP kartı al. CIGP
+Ice Hero|Ice|Item|16|0|ye:3|En fazla 3 kart feda edip güçlerini al.
+Fusking|Ice|Fairy|10|3500|yut|Fusion: bir kartınla güç birleştir.
+Best Queen|Light|Human|13|10000|yut|Güç birleştir.
+Friend|Light|Fairy|16|5000|yut|Bir kartla güç birleştirir.
+Slime Potion|Acid|Item|0|0|yut|Kart birleştirme.
+Eternity Happiness|Dark, Light|Item|10|0||İstediğin kart yok edilemez olur.
+Sweking|Fire|Demon|10|1000|yari:1|Her tur bir kartın gücünü yarıya indirir.
+Virtual Birthday|Light|Virtual|7|1500|hbd|Rakip sana bir kart hediye eder.
+Point|Unknown|God|15|1000000||Çağırmak için mezara kart yollanır.
+Cross World|Electric|Planet|5|3500|cek:2|2 kart çek.
+Level God|Unknown|God|12|1||Kartların levelini değiştirir.
+Neoking|Bone|Ghost|10|2900|bol|Bir kartın gücü element sayısına bölünür.
+Virtual Card Witcher|Dark|Virtual|15|10000|cal:1|Her tur kart çal.
+Luck Wizard|Luck|Magician|6|1700||Kart çek; aynı elementten kartlar gider.
+Triple Eyes|Dirt|Ghost|3|1500||Kart kapalı durur.
+Stone Knight|Dirt|Half Human|6|800||Kart yollayarak çağrılabilir.
+Forgotten Man|Dark|Half Human|0|0|sil|Bir kartı oyundan çıkar.
+Card Witcher|Dark, Light|Magician|7|1000|calfx|Rakip kartın Special'ını çal ve kartı yok et.
+Water Hero|Water|Animal|16|7000|takas|Kart yer değiştir.
+Dirt Hero|Dirt|Monster|16|5000|esitle|Kartlarını kendi gücüne çevirir.
+Name God|Unknown|God|12|1||Kartların ismini değiştirir.
+Virtual Hero|Light|Virtual|15|7500|cagirn:2:|2 kart çağırır.
+Hero|Light|Half Human|12|1000|bes5|Level 5 olan 2 kart çağırır.
+Happy|Light|Item|1|1000||Lvl 5 ve altı kart koy.
+Special Hero|Special|Dragon|16|0|don|Mezar, el veya sahadaki bir karta dönüşür.
+Fish Of Darkness|Dark|Fish|2|500||Mezara giderse lvl 2 ve altı canavar çağır.
+Wall Slime|Dirt|Slime|12|100000||Mezara giderse 1 tur sonra geri gelir.
+Determined Flower|Plant|Human|7|2000||Mezara gidince sonraki tur canlanır. soul
+Bone Hero|Fire|Skeleton|16|4000|ye:1|Kart feda edip güç kazanır.
+Peri|Water|Half Human|7|1800|yoket:1|Bir kartı yok et.
+Lovely Kwatus|Fire|Human|8|3500|ikisi|Her oyuncu bir kartı mezara yollar.`.split("\n").map(s=>{let [n,el,k,lv,p,fx,t]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,r:"Rare",req:""}}).filter(c=>!DB.some(d=>d.n.toLowerCase()==c.n.toLowerCase())));
+for(let [n,fx,t] of [["world end","wend","Sahanda 1 kart kalırsa: seçilen birer kart dışında sahadaki her şey mezara gider."],["name god","ad","Başka bir kartın adına bürünür."],["level god","lvsec","İstediğin kartın levelini istediğin yapar. Efekt etkilemez."],["happy","happy","Saldırmadığı tur bir özellik: lvl 5 ve altı kart koy, rakibe Light kart ver (yoksa bu kart gider) veya x10 güç."],["second chance","","Kart yok edilirken veya şansta ikinci şans verir."]])DB.forEach(d=>{if(d.n.toLowerCase()==n)Object.assign(d,{fx,t})});
+for(let [n,o] of Object.entries({"pertinacious human":{fx:"pert"},"virtual world":{fx:"vworld"},"nothing is imposible":{fx:"imkansiz"},"eternity happiness":{fx:"ebedi"},"luck wizard":{fx:"lwiz"},"triple eyes":{fx:"kapali"},"stone knight":{multi:"card"},"nima dhenix":{fx:"ye:1",multi:"nima dorki polish"}}))DB.forEach(d=>{if(d.n.toLowerCase()==n)Object.assign(d,o)});
+for(let [n,o] of Object.entries({"nima dhenix":{fx:"dhen",multi:"nima dorki polish"},"future dragon fate of point":{fx:"fdragon;saldiri:2"},"perfect heros":{multi:"raven+aiden+zara"},"le foddu brick":{fx:"chef"},"nima râ":{fx:""}}))DB.forEach(d=>{if(d.n.toLowerCase()==n)Object.assign(d,o)});
+for(let [n,fx] of [["peri","peri"],["lovely timus","timus"],["light ironmoon","iron"]])DB.forEach(d=>{if(d.n.toLowerCase()==n)d.fx=fx});
 let seen=new Set();const drawScreen=render;
 render=function(){drawScreen();if(!document.querySelectorAll)return;let now=new Set();
 document.querySelectorAll("[data-id]").forEach(e=>{let id=+e.dataset.id;now.add(id);if(!seen.has(id))e.classList.add("in");if(P.hit?.includes(id))e.classList.add("hit")});
@@ -272,14 +716,14 @@ const $=document.getElementById("app");
 const HEART={"brave heart":{fx:"engel"},"fear heart":{fx:"fear",multi:"brave heart+dark",req:""},"hollow":{fx:""},"godly monster":{fx:"seal",souls:7}};
 const soulShort=(c,p)=>c.souls&&p.grave.filter(soul).length<c.souls;
 const soul=c=>/\bsoul\b/i.test(c.t);
-const match=(x,r)=>r=="future warrior"?fw(x):r=="dark"?/dark/i.test(x.el):is(x,r);
+const match=(x,r)=>r=="card"?true:r.startsWith("lvl3 ")?x.lv==3&&x.el.toLowerCase().includes(r.slice(5)):r=="hero"?/hero/i.test(x.n):r=="light"?/light/i.test(x.el):r=="future warrior"?fw(x):r=="dark"?/dark/i.test(x.el):is(x,r);
 const mk=d=>({...d,...HEART[d.n.toLowerCase()],id:++id,open:true,entries:0,used:false,atk:false});
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function start(){P=[0,1].map((_,who)=>{let mine=(who&&NET?NET.deck:decks()[useOf(who)])||[],own=mine.length==20?mine.map(k=>{let d=DB.find(d=>d.n==base(k));return d&&{...d,look:look(k)}}).filter(Boolean):[];let pool=shuffle(own.length==20?own:LIST?[...LIST]:DB.flatMap(d=>[d,d,d])).slice(0,DECK).map(mk);return{deck:pool,hand:pool.splice(0,MAX_HAND),field:Array(MAX_FIELD).fill(null),grave:[],seal:[]}});P.forEach(p=>[...p.deck,...p.hand].forEach(c=>Object.assign(c,c.look)));cur=0;turn=1;still=0;msg="";begin()}
 function begin(){let p=P[cur];placed=false;P.step=1;sel=null;P.sac=null;p.seal=p.seal.filter(x=>{let s=p.field.indexOf(null);if(x.ret>turn||s<0)return true;p.field[s]=x.c;still=-1;return false});p.field.forEach(c=>c&&(c.atk=false,c.hits=0,(c.fx=="lord"||c.fx=="fear")&&(c.used=false)));
 if(turn>1&&p.hand.length<99&&p.deck.length){p.hand.push(p.deck.pop())}phase=S.bot||NET?"play":"pass";p.field.forEach(c=>auto(c,/her tur/i));render();if(S.bot&&cur==1)setTimeout(botStep,900,P)}
 const count=p=>p.deck.length+p.hand.length+p.field.filter(Boolean).length+p.seal.length;
-function kill(o,c){let i=P[o].field.indexOf(c);if(i<0)return;P[o].field[i]=null;(P.boom??=[]).push(c.n);c.open=true;c.used=false;c.dmg=0;c.bonus=0;c.mute=false;c.p=c.base??c.p;P[o].grave.push(c);still=-1}
+function kill(o,c){let i=P[o].field.indexOf(c);if(i<0)return;P[o].field[i]=null;(P.boom??=[]).push(c.n);c.open=true;c.used=false;c.dmg=0;c.bonus=0;c.mute=false;c.p=c.base??c.p;c.boost=0;P[o].grave.push(c);still=-1}
 function check(){let a=!count(P[0]),b=!count(P[1]);if(a||b){msg=a&&b?"Berabere!":`Oyuncu ${a?2:1} kazandı!`;phase="over";return true}}
 function tie(){const k=[p=>p.field.filter(Boolean).length,p=>p.hand.length,p=>p.field.reduce((s,c)=>s+(c?c.lv:0),0),p=>p.field.reduce((s,c)=>s+(c?c.p:0),0)];
 for(let f of k){let d=f(P[0])-f(P[1]);if(d)return`6 tur kuralı: Oyuncu ${d>0?1:2} kazandı!`}return"6 tur kuralı: Berabere!"}
@@ -302,7 +746,7 @@ const owner=c=>P?.findIndex(p=>[...p.deck,...p.hand,...p.field,...p.grave,...p.s
 function els(e){let a=String(e).split(/[\/,+&]/).map(x=>x.trim()).filter(Boolean).slice(0,4),art=(n,cls="")=>NOART.has(n)?"":`<img alt="" class="${cls}" data-art="${n}" src="resimler/${encodeURIComponent(n)}.png">`,d=(bg,t)=>`<span class="el" style="background:${bg}" title="${t}">${t.split(" / ").map((x,i,a)=>art("element-"+x,a.length==2?"h"+i:"")).join("")}</span>`;return a.length==2?d(`linear-gradient(135deg,${elColor(a[0])} 48%,#000 48% 52%,${elColor(a[1])} 52%)`,a.join(" / ")):a.map(x=>d(elColor(x),x)).join("")}
 function card(c,hide,fn,x=""){if(!c)return`<button class="c e" onclick="${fn}"></button>`;
 let shut=!hide&&!c.open&&P?.some(p=>p.field.includes(c));
-return`<button class="c ${x} ${sel==c?"sel":""} ${hide?"back":(c.art||"")+" f"+c.f+" t"+c.tx+(shut?" shut":"")}" data-id="${c.id}" data-n="${hide?"":c.n}" onclick="${fn}" aria-label="${hide?"Kapalı kart":c.n}" style="${hide||shut?"--sl:"+cos(Math.max(0,owner(c)??0)).sleeve:""}">${hide?"":`<span class="art">${NOART.has(artName(c.n))?"":`<img alt="" data-art="${artName(c.n)}" src="resimler/${encodeURIComponent(artName(c.n))}.png">`}<span class="lv">${c.lv>10?"MAX":c.lv}</span><span class="side"><span class="els">${els(c.el)}</span><span class="kd">${c.k||""}${c.k&&!NOART.has("kind-"+c.k)?`<img alt="" data-art="kind-${c.k}" src="resimler/${encodeURIComponent("kind-"+c.k)}.png">`:""}</span></span><span class="pw">${c.p}</span></span><span class="bt"><b>${c.n}</b>${special(c)?"<i>Special: 2. giriş</i>":""}${c.req?`<i>Req: ${c.req}</i>`:""}</span>`}</button>`}
+return`<button class="c ${x} ${sel==c?"sel":""} ${hide?"back":(c.art||"")+" f"+c.f+" t"+c.tx+(shut?" shut":"")}" data-id="${c.id}" data-n="${hide?"":c.n}" onclick="${fn}" aria-label="${hide?"Kapalı kart":c.n}" style="${hide||shut?"--sl:"+cos(Math.max(0,owner(c)??0)).sleeve:""}">${hide?"":`<span class="art">${NOART.has(artName(c.n))?"":`<img alt="" data-art="${artName(c.n)}" src="resimler/${encodeURIComponent(artName(c.n))}.png">`}<span class="lv">${c.lv>15?"MAX":c.lv}</span><span class="side"><span class="els">${els(c.el)}</span><span class="kd">${c.k||""}${c.k&&!NOART.has("kind-"+c.k)?`<img alt="" data-art="kind-${c.k}" src="resimler/${encodeURIComponent("kind-"+c.k)}.png">`:""}</span></span><span class="pw">${c.p}</span></span><span class="bt"><b>${c.n}</b>${special(c)?"<i>Special: 2. giriş</i>":""}${c.req?`<i>Req: ${c.req}</i>`:""}</span>`}</button>`}
 const elColor=e=>({fire:"#e2512f",water:"#2b84d6",electric:"#d6a400",venom:"#6c9f1f",dark:"#7a43c4",light:"#c9a86a",unknown:"#6b7394"})[String(e).toLowerCase()]||`hsl(${[...String(e)].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360} 55% 45%)`;
 function H(i){if(phase=="face")phase="play";let c=P[cur].hand[i];sel=c;P.sac=null;render()}
 function F(o,i){if(phase=="face")phase="play";let c=P[o].field[i];if(o==cur){if((!c||c==P.sac)&&sel&&P[cur].hand.includes(sel)&&((special(sel)&&!sel.req)||!placed)&&num(sel)<0&&!sel.multi&&(!sel.req||fits(P.sac,sel))){phase="face";P.slot=i}else if(c)sel=c}
@@ -317,6 +761,8 @@ if(S.bot&&cur==1&&phase=="play"){$.innerHTML=`<h2>Bot oynuyor</h2><div class="ro
 let v=NET?NET.me:cur,me=P[v],op=P[1-v],h=`<div>Rakip: el ${op.hand.length}</div>${piles(1-v)}<div class="row hand">${op.hand.map(c=>card(c,true,"")).join("")}</div><div class="row" style="background:${cos(1-v).mat}">${op.field.map((c,i)=>card(c,c&&!c.open,`F(${1-v},${i})`)).join("")}</div><hr><div class="row" style="background:${cos(v).mat}">${me.field.map((c,i)=>card(c,false,`F(${v},${i})`)).join("")}</div><div>Oyuncu ${v+1}, tur ${turn}</div>${piles(v)}<div class="row">${me.hand.map((c,i)=>card(c,waiting()!=cur&&!NET,`H(${i})`)).join("")}</div><p>${sel?`<b>${sel.n}:</b> ${sel.t}`:""} ${msg}</p>`;
 if(phase=="face")h+=btn("Açık koy",`phase='play';place(P.slot,true)`)+btn("Kapalı koy",`phase='play';place(P.slot,false)`);
 else if(phase=="guess")h+=`<p>Oyuncu ${2-cur}: koyulan kartın elementi ne? (Ekrana bakan yalnız sen ol.)</p>`+[...new Set(DB.map(d=>d.el))].map(e=>btn(e,`guess('${e}')`)).join("");
+else if(phase=="elsec")h+=`<p>Bir element seç:</p>`+[...new Set(DB.flatMap(d=>d.el.split(", ")))].map(e=>btn(e,`elsec('${e}')`)).join("");
+else if(phase=="menu")h+=`<p>Seç:</p>`+P.menu.opts.map(([v,t])=>btn(t,`menu('${v}')`)).join("");
 else if(phase=="over")h+=btn("Yeni oyun","start()");
 else{
 
@@ -341,7 +787,7 @@ const base=k=>k.split(" / ")[0];
 function look(k){let o={art:"",tx:"",f:""};k.split(" / ").slice(1).forEach(p=>{if(p.endsWith(" çerçeve"))o.f=p.slice(0,-8);else if(p=="Holographic"||(p=="Gold"&&!o.art))o.art=p;else o.tx=p});return o}
 const have=k=>k==base(k)?owned(k):S.col[k]||0;
 const items=()=>[...Object.keys(S.col).filter(k=>k!=base(k)&&DB.some(d=>d.n==base(k))),...names().filter(n=>owned(n))];
-const canAdd=k=>myDeck().length<20&&inDeck(k)<Math.min(3,have(k))&&myDeck().filter(x=>base(x)==base(k)).length<3;
+const canAdd=k=>myDeck().length<20&&inDeck(k)<Math.min(3,have(k))&&myDeck().filter(x=>base(x)==base(k)).length<(DB.find(d=>d.n==base(k))?.max||3);
 function edit(i,step){let k=items()[i],d=[...myDeck()];if(step>0){if(canAdd(k))d.push(k)}else{let j=d.indexOf(k);if(j>=0)d.splice(j,1)}setDeck(d)}
 const decks=()=>S.decks??=[S.deck||[]];
 const myDeck=()=>decks()[S.ed||0]||[];
@@ -366,7 +812,7 @@ function restore(json){let d=JSON.parse(json);P=d.players;({cur,turn,placed,phas
 const waiting=()=>phase=="pick"?P.pick.who??cur:phase=="react"?1-P.chain.at(-1).who:phase=="guess"?1-cur:cur;
 // ---- Online: oyunu oda kuran yürütür, katılan yalnız hamle gönderir ----
 let NET=null;
-const ACTS=["place","numSummon","multiSummon","useAsk","fedog","tryAttack","nextStep","end","picked","answer","guess","cancel","discard"];
+const ACTS=["place","numSummon","multiSummon","useAsk","fedog","tryAttack","nextStep","end","picked","menu","elsec","answer","guess","cancel","discard"];
 function cancel(){P.pick=null;phase="play";if(P.own!=null)return resolve();render()}
 const secret=c=>({id:c.id,n:"?",el:"?",k:"",lv:0,p:0,t:"",open:false});
 function view(who){let d=JSON.parse(snapshot()),me=d.players[who],op=d.players[1-who];
@@ -389,13 +835,13 @@ function lost(){status("Bağlantı koptu. Sayfayı yenileyip yeni oda kur.")}
 function host(){if(!window.Peer)return status("Bağlantı kütüphanesi yüklenemedi. İnterneti kontrol et.");let code=Math.random().toString(36).slice(2,7);NET={me:0};status("Oda açılıyor…");
 let peer=wire(new Peer("tcg-oyun-"+code));peer.on("open",()=>status(`Oda kodu: <b>${code}</b><br>Rakibin bu kodu yazıp katılsın.`));
 peer.on("connection",c=>{if(NET.conn)return c.close();NET.conn=c;c.on("close",lost);c.on("data",m=>{
-if(m.join){NET.deck=m.join;NET.cos=[{sleeve:S.sleeve,mat:S.mat},m.cos];NET.ready=true;S.bot=false;start();return}
+if(m.join){NET.deck=m.join;NET.cos=[{sleeve:S.sleeve,mat:S.mat,name:S.name},m.cos];NET.ready=true;S.bot=false;start();return}
 if(!NET.ready||waiting()!=1||phase=="over"||!ACTS.includes(m.f))return;
 sel=find(m.sel)||null;P.sac=find(m.sac)||null;if(m.f!="cancel"&&phase=="face")phase="play";
 window[m.f](...(m.f=="tryAttack"?[find(m.a[0])]:m.a));sel=null;P.sac=null;render()})})}
 function join(){let code=document.getElementById("code").value.trim().toLowerCase();if(!code)return;if(!window.Peer)return status("Bağlantı kütüphanesi yüklenemedi. İnterneti kontrol et.");status("Bağlanılıyor…");
 let peer=wire(new Peer());peer.on("open",()=>{let c=peer.connect("tcg-oyun-"+code,{reliable:true});NET={me:1,conn:c,deck:null};S.bot=false;
-c.on("open",()=>c.send({cos:{sleeve:S.sleeve,mat:S.mat},join:decks()[useOf(1)>=0?useOf(1):useOf(0)]||[]}));c.on("close",lost);
+c.on("open",()=>c.send({cos:{sleeve:S.sleeve,mat:S.mat,name:S.name},join:decks()[useOf(1)>=0?useOf(1):useOf(0)]||[]}));c.on("close",lost);
 c.on("data",m=>{NET.cos=m.cos;DB=m.els.map(el=>({el}));NET.ready=true;restore(m.state)});
 ACTS.forEach(f=>window[f]=(...a)=>{c.send({f,a:f=="tryAttack"?[a[0].id]:a,sel:sel?.id,sac:P.sac?.id});sel=null;P.sac=null})})}
 // ---- Masa üstü seçim, kart detayı, mezar ve deste ----
@@ -422,8 +868,8 @@ else if(phase=="discard"){lock();let n=p.hand.length-7;p.hand.forEach(c=>{let el
 add(`<h3>Elden ${n} kart at (${MARK.length}/${n})</h3>`);if(MARK.length==n)add(btn("Onayla","discard(MARK)"))}
 else if(phase=="play"&&sel&&p.hand.includes(sel)){
 if(sel.req)p.field.forEach(c=>{if(c&&c!=P.sac&&fits(c,sel))mark(at(c.id),()=>{P.sac=c;render()})});
-if(num(sel)>=0){p.hand.forEach(c=>{if(c==sel||num(c)<0)return;let el=at(c.id);mark(el,()=>{MARK=MARK.includes(c.id)?MARK.filter(x=>x!=c.id):[...MARK,c.id].slice(-2);render()});if(MARK.includes(c.id))el.classList.add("on")});
-let [a,b]=MARK.map(id=>p.hand.findIndex(c=>c.id==id));if(b>=0){let x=num(p.hand[a]),y=num(p.hand[b]),v=num(sel);if(x+y==v||Math.abs(x-y)==v)add(btn("Onayla",`numSummon(${a},${b})`))}}
+if(num(sel)>=0){p.hand.forEach(c=>{if(c==sel||num(c)<0)return;let el=at(c.id);mark(el,()=>{MARK=MARK.includes(c.id)?MARK.filter(x=>x!=c.id):[...MARK,c.id];render()});if(MARK.includes(c.id))el.classList.add("on")});
+let ix=MARK.map(id=>p.hand.findIndex(c=>c.id==id)).filter(i=>i>=0);if(combo(ix.map(i=>p.hand[i]),num(sel)))add(btn("Onayla",`numSummon(${ix})`))}
 if(sel.multi&&!placed&&P.step==1){pool(sel).forEach(c=>{let el=at(c.id);mark(el,()=>{MARK=MARK.includes(c.id)?MARK.filter(x=>x!=c.id):[...MARK,c.id];render()});if(MARK.includes(c.id))el.classList.add("on")});
 add(`<p>Feda edilecek malzemeleri seç.</p>`);if(MARK.length&&valid(sel,MARK.map(find)))add(btn("Onayla","multiSummon(MARK)"))}
 if(sel.req)add(`<p>${P.sac?"Şimdi bir yuvaya dokun.":"Feda edilecek parlayan karta iki kez bas."}</p>`);
@@ -543,7 +989,16 @@ async function auth(kind){let v=id=>document.getElementById(id).value.trim(),a=F
 try{if(kind=="google")await a.signInWithPopup(new firebase.auth.GoogleAuthProvider());else if(kind=="in")await a.signInWithEmailAndPassword(v("mail"),v("pass"));else if(kind=="up")await a.createUserWithEmailAndPassword(v("mail"),v("pass"));else{await a.sendPasswordResetEmail(v("mail"));NOTE="Sıfırlama e-postası gönderildi.";account()}}
 catch(e){NOTE="Olmadı: "+e.code;account()}}
 async function signOutNow(){clearTimeout(TIMER);if(SYNC)await upload();SYNC=false;await FB.auth.signOut();try{localStorage.removeItem("tcg")}catch(e){}location.reload()}
-const plainMenu=mainMenu;mainMenu=function(){plainMenu();document.querySelector("#home .menu")?.insertAdjacentHTML("beforeend",btn("Hesap","account()"))};
+// Sade ana menü, ayarlar ve oyuncu adları
+const small=h=>`<div class="pair">${h}</div>`;
+mainMenu=function(){home(`<h1>Nomiris</h1><div class="menu">`+(NET?btn("Oyuna dön","home('')")+btn("Online oyundan çık","location.reload()"):btn("Devam et","home('')")+btn("Oyna","playMenu()")+btn("Deste kur","home('');builder()")+btn("Mağaza","home('');menu()"))+small(btn("Nasıl oynanır","howTo()")+btn("Ayarlar","settings()"))+`</div>`)};
+function playMenu(){home(`<div class="menu"><h2>Oyna</h2>${btn("Bota karşı","play(true)")}${btn("İki kişi, aynı cihaz","play(false)")}${btn("Online oda kur","home('');host()")}<input id="code" placeholder="Oda kodu">${btn("Odaya katıl","join();home('')")}${btn("Geri","mainMenu()")}</div>`)}
+function settings(){home(`<div class="menu"><h2>Ayarlar</h2><input id="n1" maxlength="16" placeholder="Senin adın"><input id="n2" maxlength="16" placeholder="2. oyuncu (aynı cihaz)">${btn("Adları kaydet","saveNames()")}${btn("Müzik aç / kapat","S.music=S.music===false;save()")}${btn("Hesap","account()")}${btn("Geri","mainMenu()")}</div>`);
+document.getElementById("n1").value=S.name||"";document.getElementById("n2").value=S.name2||""}
+function saveNames(){let v=i=>document.getElementById(i).value.replace(/[<>]/g,"").trim().slice(0,16);S.name=v("n1");S.name2=v("n2");save();mainMenu()}
+const playerName=i=>String((NET?NET.cos?.[i]?.name:i==0?S.name:S.bot?"Bot":S.name2)||`Oyuncu ${i+1}`).slice(0,16);
+// Yalnız ekrandaki yazı değişir; oyun mantığı "Oyuncu 1/2" ile çalışmaya devam eder
+new MutationObserver(()=>{let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(n.parentNode.nodeName=="SCRIPT")continue;let t=n.nodeValue.replace(/Oyuncu ([12])(?!\d)/g,(m,d)=>playerName(d-1));if(t!=n.nodeValue)n.nodeValue=t}}).observe(document.body,{childList:true,subtree:true});
 start();
 mainMenu();
 </script></body></html>
