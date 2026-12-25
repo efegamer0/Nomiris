@@ -83,7 +83,35 @@ hr{border:0;height:2px;background:linear-gradient(90deg,#0000,var(--acc),#0000)}
 #logbox[hidden]{display:none}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;text-align:center}.swatch{margin:auto;border:2px solid #000;border-radius:8px}.swatch.sleeve{width:70px;aspect-ratio:591/886}.swatch.board{width:100%;aspect-ratio:16/9}
 .pair{display:flex}.pair button.b{flex:1;background:var(--panel);color:var(--fg);box-shadow:none}
-</style></head><body><div id="home"></div><div id="app"></div><details id="logbox"><summary>Oyun günlüğü</summary><div></div></details><div id="view"></div><div id="info"></div>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Cinzel:wght@700;900&display=swap">
+<style id="arena">
+:root{--bg:#101530;--panel:#222a55;--line:#56609f;--acc:#f7bd45}
+body{background:radial-gradient(ellipse 90% 60% at 50% 45%,#2c3a7a,#101530 70%) fixed}
+#app{max-width:min(860px,100%)}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;text-align:center;letter-spacing:.02em}
+h1{font-size:clamp(46px,13vw,84px);margin:5vh 0 14px;color:#ffe3a1;text-shadow:0 3px 0 #8a5a12,0 0 34px #f7bd4566}
+.menu{display:flex;flex-direction:column;align-items:center;gap:8px}
+.menu>button.b,.menu>input{width:min(320px,100%);margin:0}
+.menu>button.b{padding:14px;font-size:19px}
+button.b{border:1px solid #ffe7ad;background:linear-gradient(#ffd471,#e7a52c);border-radius:8px}
+button.b:hover{filter:brightness(1.1)}
+input,select{background:#0c1028;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+.row{background:linear-gradient(180deg,#0006,#0003);border:1px solid #8c97d633;box-shadow:inset 0 0 26px #0007;gap:7px;padding:8px}
+.c{border-width:3px;border-color:color-mix(in srgb,var(--el,#8890c0) 70%,#fff);background:linear-gradient(160deg,color-mix(in srgb,var(--el,#444c80) 45%,#1a2046),#12162f);box-shadow:0 5px 10px #0009,inset 0 0 0 1px #0008}
+.c b{background:linear-gradient(#000c,#0007);border-bottom:1px solid color-mix(in srgb,var(--el,#888) 80%,#fff);letter-spacing:.02em}
+.c strong{background:linear-gradient(#fff,#d9d7ee);border-top:2px solid var(--el,#888)}
+.c .lv{box-shadow:0 0 10px var(--el,#888),inset 0 -5px 8px #0006;text-shadow:0 1px 2px #000}
+.c:not(.e):hover,.c:focus-visible{translate:0 -6px;box-shadow:0 12px 20px #000b,0 0 14px color-mix(in srgb,var(--el,#fff) 70%,#0000);z-index:2}
+.c.back{background:repeating-linear-gradient(45deg,#fff1 0 3px,#0000 3px 10px),var(--sl,#3b4a63);border-color:#d9b765}
+.c.back::after{border-color:#f7d98a;transform:rotate(45deg);border-radius:8px;inset:27% 27%;box-shadow:0 0 0 5px #f7d98a44}
+.e{border:2px dashed #7f8bd055;background:radial-gradient(circle,#8c97d622,#0000 70%);box-shadow:none}
+.sel{outline:3px solid var(--acc);box-shadow:0 0 22px var(--acc)!important}
+hr{height:3px;margin:12px 0;box-shadow:0 0 14px var(--acc)}
+.shop h3{margin:6px 0}
+.shop>div{background:linear-gradient(170deg,#2b356c,#171d40);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.ph{justify-content:center}
+</style>
+</head><body><div id="home"></div><div id="app"></div><details id="logbox"><summary>Oyun günlüğü</summary><div></div></details><div id="view"></div><div id="info"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -318,6 +346,22 @@ function picked(i){let q=P.pick,c=find(q.c);P.pick=null;phase="play";c.used=true
 Object.assign(OPS,{secyok:x=>kill(1-cur,x),secsifir:x=>{x.base??=x.p;x.p=0},xguc:(x,c)=>{x.base??=x.p;x.p*=+active(c).split(":")[1]},
 element:(x,c)=>{let E=e=>String(e).toLowerCase().split(/[\/,+&]/).map(v=>v.trim()),sel=E(x.el);P.forEach((z,i)=>z.field.forEach(y=>{if(y&&!immune(y,c)&&E(y.el).some(v=>sel.includes(v)))kill(i,y)}))}});
 function costPool(c){let p=P[cur];return p.field.filter(x=>x&&(x!=c||c.pay?.n>4||active(c)?.startsWith("bedel:5")))}
+Object.assign(OPS,{gucal:(x,c)=>{let n=x.p;kill(cur,x);c.base??=c.p;c.p+=n},
+bedel:(x,c)=>{let p=P[cur],q=P[1-cur],y=c.pay;y.sum+=x.lv;let i=p.field.indexOf(x);if(y.d=="heaven"){p.field[i]=null;q.hand.push(x)}else kill(cur,x);
+if(--y.n>0)return choose(c,costPool(c),"bedel");
+let foe=q.field.filter(z=>z&&!immune(z,c));
+if(y.d=="secyok"||y.d=="iptal")return choose(c,foe,y.d);
+if(y.d=="dirilt")return choose(c,p.grave,"dirilt");
+if(y.d=="hell")return choose(c,[...p.grave,...foe],"hell");
+if(y.d=="heaven")return choose(c,q.hand,"heaven");
+choose(c,[...p.hand,...p.deck].filter(z=>z.lv==y.sum),"cagir")},
+hell:x=>{let f=P[1-cur].field,i=f.indexOf(x);if(i>=0){f[i]=null;P[cur].hand.push(x)}summon(x)},
+heaven:x=>{take(P[1-cur].hand,x);P[cur].hand.push(x);summon(x)}});
+function numPool(c){let f=P[cur].field.filter(x=>x&&x!=c&&num(x)>0),can=(l,t)=>t==0||l.some((x,i)=>num(x)<=t&&can(l.slice(i+1),t-num(x)));return f.filter(x=>can(f.filter(y=>y!=x),5-c.pay.sum-num(x)))}
+Object.assign(OPS,{dokuz1:(x,c)=>{summon(x);x.guard=c.id;choose(c,P[cur].hand.filter(y=>num(y)>=0&&combo([x,y],9)),"dokuz2")},dokuz2:(x,c)=>{summon(x);x.guard=c.id},
+ver:(x,c)=>{x.fx0??=x.fx||"";x.fx=(x.fx||"")+";"+active(c).slice(4).replace("=",":")},iki:x=>{x.base??=x.p;x.p=P[cur].field.includes(x)?x.p*2:Math.floor(x.p/2)},
+bes:(x,c)=>{c.pay.sum+=num(x);kill(cur,x);if(c.pay.sum<5)return choose(c,numPool(c),"bes");c.base??=c.p;c.p*=2}});
+function targets(c){let p=P[cur],k=c.pk.k;if(k=="al")return p.hand.length<99?gv():[];if(k=="canlandir")return p.field.includes(null)?gv():[];if(k=="cal"&&!p.field.includes(null))return[];return P[1-cur].field.filter(x=>x&&!immune(x,c)&&!c.pk.done?.includes(x.id))}
 function handFor(c){return P[cur].field.includes(null)?P[cur].hand.filter(x=>x!=c&&new RegExp(c.pk.d,"i").test(x.el+" "+x.k+" "+x.n)):[]}
 Object.assign(OPS,{
 sec:(x,c)=>{let p=P[cur],o=1-cur,q=P[o],{k,v,d}=c.pk,i=q.field.indexOf(x),reset=()=>{x.p=x.base??x.p;x.open=true;x.used=false};
@@ -421,7 +465,7 @@ ejder:(x,c,{o})=>OPS.mezarcagir(x,c,{o}),
 asit:(x,c,{o})=>{kill(o,x);let z=P[o],i=z.grave.indexOf(c),s=z.field.indexOf(null);if(i>=0&&s>=0){z.grave.splice(i,1);z.field[s]=c;c.open=true;c.base??=c.p;c.p*=2}}});
 const flower=()=>P?.some(z=>z.field.some(x=>x&&!x.mute&&is(x,"hate flower")));
 function menu_ac(c,opts){P.menu={id:c.id,opts};if(S.bot&&cur==1)return menu(opts[0][0]);phase="menu";render()}
-function menu(v){if(P.ld){let id=P.ld;P.ld=null;P.menu=null;phase="play";if(v=="e"){let z=P[cur],q=P[1-cur],c=z.hand.find(x=>x.id==id);z.grave.push(take(z.hand,c));for(let i=0;i<5&&q.hand.length;i++){let x=take(q.hand,q.hand[Math.random()*q.hand.length|0]);(is(c,"life")?z.hand:q.grave).push(x)}}return render()}let c=find(P.menu.id),p=P[cur];P.menu=null;phase="play";c.used=true;
+function menu(v){if(P?.menu&&!P.ld)queueMicrotask(()=>{if(P.own!=null&&phase=="play")resolve()});if(P.ld){let id=P.ld;P.ld=null;P.menu=null;phase="play";if(v=="e"){let z=P[cur],q=P[1-cur],c=z.hand.find(x=>x.id==id);z.grave.push(take(z.hand,c));for(let i=0;i<5&&q.hand.length;i++){let x=take(q.hand,q.hand[Math.random()*q.hand.length|0]);(is(c,"life")?z.hand:q.grave).push(x)}}return render()}let c=find(P.menu.id),p=P[cur];P.menu=null;phase="play";c.used=true;
 if(P.mx){let x=find(P.mx);P.mx=null;x.lv0??=x.lv;x.lv=+v;return render()}
 if(v=="cek"){draw1(p);return render()}
 if(v=="sil"){P[1-cur].field.filter(Boolean).forEach(x=>kill(1-cur,x));check();return render()}
@@ -460,10 +504,10 @@ cur=L.kind=="attack"?P.own:L.who;
 if(!P[cur].field.includes(c)){msg=c.n+" sahada değil, çözülmedi.";continue}
 if(L.kind=="attack"){let t=find(L.t);if(P[1-cur].field.includes(t)){sel=c;attack(t)}}else use(c);
 if(phase!="play")return render()}
-if(phase=="play"){cur=P.own;P.own=null;sel=null;check()}render()}
+if(phase=="play"&&P.own!=null){cur=P.own;P.own=null;sel=null;check()}render()}
 function useAsk(){start_chain({who:cur,id:sel.id,kind:"use"})}
 function tryAttack(t){if(P[cur].lock){msg="Bu tur saldıramazsın.";return render()}let a=sel;sel=null;start_chain({who:cur,id:a.id,kind:"attack",t:t.id})}
- 
+
 const NEW=`Future Hero Taro|Electric|Human|15|9500|Güç değişimlerini tersine çevir.|ters|0|future warrior+hero
 Future Of Suffer|Venom|Ghost|13|10000|Efektlerden etkilenmez. Yok ettiği her kartta rakibin elinden 1 kart gider.||0|over despair of darkness's+over hope of eye's
 Future Warrior Changer|Light|Half Human|3|500|Desteden bir Future Warrior çağır. (zorunlu)|fwcagir|4|
@@ -478,7 +522,7 @@ Future Warrior Only|Dark|Human|2|350|Bu kart ve rakibin seçtiği kart dışınd
 Future Warrior Past|Dark|Human|1|400|Bunu mezara yolla; iki taraftan 1 kart mühürlenir, sonra döner. (zorunlu)|past|8|
 Future Warrior Unlucky|Dark|Human|1|150|Desteden bir kartı mezara yolla. (zorunlu)|unlucky|6|
 Future Warrior Winner|Light|Mechanic|3|500|Mezardan 1 kart çağır. (zorunlu)|dirilt|7|`.split("\n").map(s=>{let [n,el,k,lv,p,t,fx,no,m]=s.split("|");return{n,el,k,lv:+lv,p:+p,t,fx,no:+no,multi:m,req:"",r:"Common"}});
- 
+
 const fw=x=>x&&x.n.toLowerCase().startsWith("future warrior");
 const immune=(x,c)=>x.open&&(is(x,"level god")||is(x,"le foddu brick")||is(x,"virtual world")||is(x,"earth")||is(x,"last dragon")||is(x,"reality eyes")||is(x,"nima dorki polish")||(is(x,"air hero")&&c.p<9000)||(is(x,"future of suffer")&&x!=c)||P.some(z=>z.field.includes(x)&&z.field.some(y=>y&&y!=x&&!y.mute&&is(y,"illusion of numbers"))));
 const numOf=c=>c.no||Math.max(0,num(c));
@@ -507,9 +551,9 @@ takePast(cur,c);sel=null;render();return true}
 else if(k=="unlucky"){if(p.deck.length)p.grave.push(rnd(p.deck))}
 else return false;
 c.used=true;sel=null;still=-1;check();render();return true}
- 
+
 const plain=attack;attack=function(t){let a=sel;if(![a,t].some(x=>is(x,"one")&&!x.mute))return plain(t);a.atk=true;[a,t].forEach(x=>P.forEach(z=>{let i=z.field.indexOf(x);if(i>=0){z.field[i]=null;x.p=x.base??x.p;x.open=true;x.used=false;z.hand.push(x)}}));sel=null;still=-1;msg="One: iki kart da ele döndü.";check();render()};
- 
+
 const hit=attack;attack=function(t){let a=sel;if(t&&!t.mute&&(is(t,"hate flower")||is(t,"stary night angel")&&t.p>0)){a.atk=true;if(is(t,"stary night angel")){t.base??=t.p;t.p=Math.max(0,t.p-1000)}sel=null;still=-1;msg="Saldırı engellendi.";return render()}return hit(t)};
 const reap=attack;attack=function(t){let a=sel,q=P[1-cur],had=t&&q.field.includes(t);let r=reap(t);if(had&&a&&/^over (despair|hope)/i.test(a.n)&&!q.field.includes(t))q.grave.push(...q.deck.splice(0,1));return r};
 const guard=attack;attack=function(t){let a=sel,n=P[1-cur].field.find(x=>x&&!x.mute&&is(x,"nima râ")&&x.turn!==turn);if(n){n.turn=turn;a.atk=true;sel=null;still=-1;msg="Nima Râ saldırıyı engelledi.";return render()}return guard(t)};
@@ -609,12 +653,13 @@ const pl=place;place=function(...a){let c=sel;pl(...a);let p=P[cur];if(c&&is(c,"
 // Secret Hero: kartlar kapalı görünür, açık sayılır
 const paintS=render;render=function(){let l=P?.some?.(z=>z.field?.some(x=>x&&!x.mute&&is(x,"secret hero")))?P.flatMap(z=>z.field.filter(x=>x&&x.open&&!is(x,"secret hero"))):[];l.forEach(x=>x.open=false);try{paintS()}finally{l.forEach(x=>x.open=true)}};
 const opening=begin;begin=function(){opening();P[cur].field.forEach(c=>{if(c&&/demon eymen/i.test(c.n)&&(c.boost||0)<2){c.boost=(c.boost||0)+1;c.base??=c.p;c.p*=2}})};
- 
+
 // Görünmeyen kartlar (desteler, rakip eli): kart "istediğin/seç/bak/gör" demiyorsa rastgele
 const pickFrom=choose;choose=function(c,items,op,...r){let q=P[1-cur],hid=x=>P[cur].deck.includes(x)||q.deck.includes(x)||q.hand.includes(x),t=(c.t||"").toLocaleLowerCase("tr"),random=/rastgele|bakmadan/.test(t),open=items.filter(x=>!hid(x));
-if(items.length&&(random||!open.length&&!/istedi|seç|bakıp|gör/.test(t))){pickFrom(c,[items[Math.random()*items.length|0]],op,...r);return P.pick?picked(0):undefined}
-return pickFrom(c,open.length&&!/istedi|seç|bakıp|gör/.test(t)?open:items,op,...r)};
- 
+let take9=items.every(x=>P[cur].deck.includes(x))&&!/çek/.test(t)&&/(^|[\s.,])al(ır|ın|abilir|ma)?($|[\s.,])|al eline|ekle/.test(t);
+if(items.length&&!take9&&(random||!open.length&&!/istedi|seç|bakıp|gör/.test(t))){c.used=true;OPS[op](items[Math.random()*items.length|0],c);check();return render()}
+return pickFrom(c,!take9&&open.length&&!/istedi|seç|bakıp|gör/.test(t)?open:items,op,...r)};
+
 // Akıllı bot: zararlı efekt rakibe, güçlendirme kendine, bedel en zayıftan
 const think=choose;choose=function(c,items,op,...r){if(S.bot&&cur==1&&!P.human&&items.length){
 let mine=x=>P[1].field.includes(x)||P[1].hand.includes(x),harm=["secyok","secsifir","iptal","kemir","vyok","sil","bol","calfx","cr","pc","herhangi"].includes(op)||op=="sec"&&!["al","canlandir"].includes(c.pk?.k),help=["iki","xguc","ver","x10","lvlg","kili"].includes(op),cost=["bedel","ye","ye1","kurban","iron1","gom1","ver1","carp","dbedel","ks1","ke1","kayip"].includes(op);
@@ -640,6 +685,18 @@ const plain9=builder;builder=function(){plain9();let row=$.querySelector(".row")
 bar.innerHTML=`<input id="fq" placeholder="Kart ara (ad veya metin)"> <select id="fe">${opt("","Tüm elementler",FLT.el)}${els9.map(e=>opt(e,e,FLT.el)).join("")}</select> <select id="fl">${opt("","Tüm leveller",FLT.lv)}${[...Array(16).keys()].map(i=>opt(""+i,"Lvl "+i,FLT.lv)).join("")}${opt("16","MAX",FLT.lv)}</select> <span id="fn"></span>`;
 row.before(bar);let q=bar.querySelector("#fq"),apply=()=>{let n=0;[...row.children].forEach((d,i)=>{let c=DB.find(x=>x.n==base(list[i]));let ok=c&&!banned(c)&&(!FLT.q||(c.n+" "+c.t).toLocaleLowerCase("tr").includes(FLT.q))&&(!FLT.el||String(c.el).includes(FLT.el))&&(FLT.lv===""||Math.min(16,c.lv)==+FLT.lv);d.style.display=ok?"":"none";n+=ok});bar.querySelector("#fn").textContent=n+" kart"};
 q.value=FLT.q;q.oninput=()=>{FLT.q=q.value.toLocaleLowerCase("tr");apply()};bar.querySelector("#fe").onchange=e=>{FLT.el=e.target.value;apply()};bar.querySelector("#fl").onchange=e=>{FLT.lv=e.target.value;apply()};apply()};
+// Menü seçiminden sonra bekleyen efekt zincirini tamamla
+const elsec0=elsec;elsec=function(e){elsec0(e);if(P.own!=null&&phase=="play")resolve()};
+// Sürükle bırak: elden sahaya koy, kendi kartından rakibe saldır
+document.head.insertAdjacentHTML("beforeend",`<style>button[onclick="nextStep()"],button[onclick="end()"]{position:fixed;right:max(8px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:30;max-width:7.5em;box-shadow:0 2px 12px #0008}[onclick^="H("]{touch-action:pan-x}[onclick^="F("]{touch-action:none}#drag9{position:fixed;z-index:99;pointer-events:none;opacity:.85;margin:0}</style>`);
+let DR=null,NOCLICK=0;
+addEventListener("pointerdown",e=>{let el=e.target.closest?.('[onclick^="H("],[onclick^="F("]');if(el&&e.button==0)DR={el,x:e.clientX,y:e.clientY,a:el.getAttribute("onclick")}});
+addEventListener("pointermove",e=>{if(!DR)return;if(!DR.g){if(Math.hypot(e.clientX-DR.x,e.clientY-DR.y)<12)return;let r=DR.el.getBoundingClientRect();DR.g=DR.el.cloneNode(true);DR.g.id="drag9";DR.g.removeAttribute("onclick");DR.g.style.width=r.width+"px";DR.g.style.height=r.height+"px";document.body.append(DR.g)}
+DR.g.style.left=e.clientX-DR.g.offsetWidth/2+"px";DR.g.style.top=e.clientY-DR.g.offsetHeight/2+"px"});
+addEventListener("pointercancel",()=>{DR?.g?.remove();DR=null});
+addEventListener("pointerup",e=>{let d=DR;DR=null;if(!d?.g)return;d.g.remove();NOCLICK=Date.now();let to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[onclick^="F("]')?.getAttribute("onclick");if(!to||to==d.a)return;
+let run=a=>{let m=/^([HF])\(([\d,]+)\)/.exec(a);if(m)window[m[1]](...m[2].split(",").map(Number))};sel=null;run(d.a);run(to)});
+addEventListener("click",e=>{if(Date.now()-NOCLICK<300){e.stopPropagation();e.preventDefault()}},true);
 let seen=new Set();const drawScreen=render;
 render=function(){drawScreen();if(!document.querySelectorAll)return;let now=new Set();
 document.querySelectorAll("[data-id]").forEach(e=>{let id=+e.dataset.id;now.add(id);if(!seen.has(id))e.classList.add("in");if(P.hit?.includes(id))e.classList.add("hit")});
@@ -699,7 +756,7 @@ function render(){bonus();if(phase=="over"&&!P.paid&&!msg.includes("Berabere")&&
 if(phase=="pass"){$.innerHTML=`<h2>Sıra Oyuncu ${cur+1}'de</h2><p>Cihazı ona ver.</p>${btn("Hazırım","phase='play';render()")}${btn("Deste kur","builder()")+btn("Rakip: "+(S.bot?"bot":"insan"),"S.bot=!S.bot;save();start()")+btn("Mağaza","menu()")}<p>${btn("Online: oda kur","host()")} <input id="code" placeholder="Oda kodu" size="8">${btn("Odaya katıl","join()")}</p><p>Kart listeni yükle (TSV): <input type="file" accept=".tsv,.txt" onchange="load(this.files[0])"></p><p id="log"></p>`;return}
 if(phase=="guess"&&S.bot&&cur==0){let e=DB.map(d=>d.el);return guess(e[Math.random()*e.length|0])}
 if(S.bot&&cur==1&&phase=="play"){$.innerHTML=`<h2>Bot oynuyor</h2><div class="row">${P[1].field.map(c=>card(c,c&&!c.open,"")).join("")}</div><hr><div class="row">${P[0].field.map(c=>card(c,false,"")).join("")}</div><p>${msg}</p>`;return}
- 
+
 let v=NET?NET.me:cur,me=P[v],op=P[1-v],h=`<div>Rakip: el ${op.hand.length}</div>${piles(1-v)}<div class="row hand">${op.hand.map(c=>card(c,true,"")).join("")}</div><div class="row" style="background:${cos(1-v).mat}">${op.field.map((c,i)=>card(c,c&&!c.open,`F(${1-v},${i})`)).join("")}</div><hr><div class="row" style="background:${cos(v).mat}">${me.field.map((c,i)=>card(c,false,`F(${v},${i})`)).join("")}</div><div>Oyuncu ${v+1}, tur ${turn}</div>${piles(v)}<div class="row">${me.hand.map((c,i)=>card(c,waiting()!=cur&&!NET,`H(${i})`)).join("")}</div><p>${sel?`<b>${sel.n}:</b> ${sel.t}`:""} ${msg}</p>`;
 if(phase=="face")h+=btn("Açık koy",`phase='play';place(P.slot,true)`)+btn("Kapalı koy",`phase='play';place(P.slot,false)`);
 else if(phase=="guess")h+=`<p>Oyuncu ${2-cur}: koyulan kartın elementi ne? (Ekrana bakan yalnız sen ol.)</p>`+[...new Set(DB.map(d=>d.el))].map(e=>btn(e,`guess('${e}')`)).join("");
@@ -707,7 +764,7 @@ else if(phase=="elsec")h+=`<p>Bir element seç:</p>`+[...new Set(DB.flatMap(d=>d
 else if(phase=="menu")h+=`<p>Seç:</p>`+P.menu.opts.map(([v,t])=>btn(t,`menu('${v}')`)).join("");
 else if(phase=="over")h+=btn("Yeni oyun","start()");
 else{
- 
+
 if(sel&&active(sel)&&me.field.includes(sel)&&sel.open&&!sel.used)h+=btn("Efekti kullan","useAsk()");
 if(sel&&is(sel,"fedog")&&me.field.includes(sel)&&sel.open&&!sel.used)h+=btn("Sahayı yok et","fedog(false)")+btn("Ele döndür","fedog(true)");h=`<div class="ph">${["Çekme","İlk bekleme","Saldırı","Son bekleme","Bitiş"].map((n,i)=>`<span class="${i==P.step?"on":""}">${n}</span>`).join("")}</div>`+h;h+=P.step<3?btn(P.step==1?"Saldırıya geç":"Son beklemeye geç","nextStep()"):btn("Turu bitir","end()")+btn("Menü","phase='pass';render()")}
 if(phase=="guess")h=h.replace(/<div class="row">(?![\s\S]*<div class="row">)[\s\S]*?<\/div><p>/,"<p>");
@@ -722,7 +779,7 @@ const packed=n=>Object.entries(S.col).reduce((a,[k,q])=>a+(k.split(" / ")[0]==n?
 const names=()=>[...new Set(DB.map(d=>d.n))];
 const inDeck=n=>myDeck().filter(x=>x==n).length;
 const owned=n=>(NEW.some(d=>d.n==n)?3:0)+START.filter(d=>d.n==n).length+(S.col[n]||0);
-function builder(){S.use??=[-1,-1];let d=myDeck();$.innerHTML=`<h2>Deste kur: ${d.length}/20</h2><p>${decks().map((x,i)=>btn((i==(S.ed||0)?"✓ ":"")+"Deste "+(i+1),`S.ed=${i};save();builder()`)).join("")}${btn("Yeni deste","S.ed=decks().push([])-1;save();builder()")}</p><p>Aynı karttan en fazla 3. Başlangıç destesi değişmez.</p>`+`<div class="row">`+items().map((k,i)=>{let n=base(k);return`<div>${card({...DB.find(x=>x.n==n),id:"d"+i,open:true,...look(k)},false,"")}<div>${inDeck(k)} / ${Math.min(3,have(k))}</div><div>${k==n?"":k.slice(n.length+3)}</div>${btn("−",`edit(${i},-1)`)}${btn("+",`edit(${i},1)`)}</div>`}).join("")+`</div><p>${[0,1].map(i=>btn(`Oyuncu ${i+1}: ${useOf(i)<0?"başlangıç destesi":"Deste "+(useOf(i)+1)}`,`cycle(${i})`)).join("")}</p><p>Özel deste 20 kart olunca, yeni oyunda kullanılır.</p>`+btn("Başlangıç destesini kopyala","setDeck(START.map(d=>d.n))")+btn("Boşalt","setDeck([])")+btn("Yeni oyun başlat","start()")+btn("Geri","render()")}
+function builder(){S.use??=[-1,-1];let d=myDeck();$.innerHTML=`<h2>Deste kur: ${d.length}/20</h2><p>${decks().map((x,i)=>btn((i==(S.ed||0)?"✓ ":"")+"Deste "+(i+1),`S.ed=${i};save();builder()`)).join("")}${btn("Yeni deste","S.ed=decks().push([])-1;save();builder()")}</p><p>Aynı karttan en fazla 3. Başlangıç destesi değişmez.</p>`+`<div class="row">`+items().map((k,i)=>{let n=base(k);return`<div>${card({...DB.find(x=>x.n==n),id:"d"+i,open:true,...look(k)},false,"")}<div>${inDeck(k)} / ${Math.min(3,have(k))}</div><div>${k==n?"":k.slice(n.length+3)}</div>${btn("−",`edit(${i},-1)`)}${btn("+",`edit(${i},1)`)}</div>`}).join("")+`</div><p>${[0].map(i=>btn(`Oyunda kullanılan: ${useOf(i)<0?"başlangıç destesi":"Deste "+(useOf(i)+1)}`,`cycle(${i})`)).join("")}</p><p>Özel deste 20 kart olunca, yeni oyunda kullanılır.</p>`+btn("Başlangıç destesini kopyala","setDeck(START.map(d=>d.n))")+btn("Boşalt","setDeck([])")+btn("Yeni oyun başlat","start()")+btn("Geri","render()")}
 // Deste girdisi: düz kart "Ad", özel kopya "Ad / Gold / ..." (koleksiyondaki anahtar)
 const base=k=>k.split(" / ")[0];
 function look(k){let o={art:"",tx:"",f:""};k.split(" / ").slice(1).forEach(p=>{if(p.endsWith(" çerçeve"))o.f=p.slice(0,-8);else if(p=="Holographic"||(p=="Gold"&&!o.art))o.art=p;else o.tx=p});return o}
@@ -793,7 +850,7 @@ function pile(o,z){let own=o==(NET?NET.me:cur),a=[...P[o][z]];if(z=="deck")a.sor
 panel("view",btn("Kapat",`panel('view','')`)+`<div class="row">${a.map(c=>card(c,z=="deck"&&!own,"")).join("")}</div>`)}
 document.addEventListener("click",e=>{let el=e.target.closest?.(".c[data-id]");if(!el||el.closest("#info"))return;let id=el.dataset.id,again=INS===id;INS=id;
 let d=DB.find(x=>x.n==el.dataset.n),b=el.cloneNode(true);b.removeAttribute("onclick");b.classList.remove("sel","ok","on");
-panel("info",b.outerHTML+`<p>${d?`<b>${d.n}</b><br>${d.el} ${d.k||""}<br>${d.t||""}`:"Kapalı kart"}${el._go?"<br>Seçmek için karta tekrar bas.":""}</p>`+(d?`<button class="b" data-n="${d.n}" onclick="nextArt(this.dataset.n)">Resmi değiştir</button>`:"")+btn("Kapat","INS=null;panel('info','')"));
+panel("info",b.outerHTML+`<p>${d?`<b>${d.n}</b><br>${d.el} ${d.k||""}<br>${d.t||""}`:"Kapalı kart"}${el._go?"<br>Seçmek için karta tekrar bas.":""}</p>`+btn("Kapat","INS=null;panel('info','')"));
 if(el._go&&again){INS=null;panel("info","");el._go()}},true);
 function deco(){if(!P||phase=="pass"||!$.querySelector(".row"))return;if(NET&&waiting()!=NET.me)return;
 let key=phase+cur+turn+(sel?.id??"");if(key!=KEY){KEY=key;MARK=[];panel("view","")}
