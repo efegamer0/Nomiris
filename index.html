@@ -947,6 +947,13 @@ function buy(t,n){if(S.coin<PRICE)return menu("Jeton yetmiyor.");S.coin-=PRICE;S
 
 const codeDocs=code=>FB.db.collection("codes").doc(code);
 async function redeem(){
+  loadUnlocks=async function(){
+  VER=new Set();
+  if(USER)try{(await cloud().collection("unlocks").get()).forEach(d=>{
+    String(d.data()?.item||"").split("+").forEach(it=>{if(it&&!it.startsWith("coin:"))VER.add(it)});
+  })}catch(e){NOTE="Aksesuarlar doğrulanamadı: "+e.code}
+  enforce();
+};
   let raw=document.getElementById("gift")?.value.trim();
   if(!raw)return menu("Bir kod gir.");
   if(!FB||!USER)return menu("Kodu kullanmak için önce hesabına giriş yap.");
@@ -971,10 +978,9 @@ async function redeem(){
       return menu(`+${amt} jeton eklendi.`);
     }
     await unlockRef.set({item});
-    VER.add(item);
-    if(!S.own.includes(item))S.own.push(item);
+    for(const it of item.split("+")){VER.add(it);if(!S.own.includes(it))S.own.push(it)}
     save();
-    return menu(item.split(":")[1]+" açıldı.");
+    return menu(item.split("+").join(" ve ")+" açıldı.");
   }catch(e){
     return menu("Kod doğrulanamadı: "+(e.code||e.message));
   }
@@ -1065,7 +1071,7 @@ redeem=async function(){
   try{
     for(const code of codes){
       const ref=cloud().collection("unlocks").doc(code);
-      if((await ref.get()).exists)return menu("Bu kod zaten kullanıldı.");
+      const old=await ref.get(); if(old.exists&&!(code==="CIGP"&&!old.data().item.includes("+")))return menu("Bu kod zaten kullanıldı.");
       for(const item of items){
         try{await ref.set({item})}
         catch(e){if(e.code==="permission-denied")continue;throw e}
