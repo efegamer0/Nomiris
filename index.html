@@ -1,229 +1,58 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nomiris</title>
-<meta name="claude:search" content="Bota karşı veya online iki kişiyle oynanan dijital kart oyunu. Oyuncular kart koyar, saldırır ve paket açar. Sade masa görünümü vardır.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap">
-<style>
-:root{color-scheme:dark;box-sizing:border-box;--bg:#171a33;--panel:#232750;--fg:#eef0ff;--line:#4a5090;--acc:#ffc44d;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-*{box-sizing:border-box}
-body{margin:0;padding:8px;min-height:100vh;background:var(--bg);color:var(--fg);font:15px "Barlow Condensed","Arial Narrow",sans-serif}
-#app{max-width:640px;margin:auto;padding:8px;border-radius:14px}
-h2{margin:8px 0}
-.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:6px 0;padding:5px;border-radius:12px;background:#0003}
-.c{position:relative;aspect-ratio:5/7;min-width:0;display:flex;flex-direction:column;padding:0;border:3px solid #c9cbe0;border-radius:9px;overflow:hidden;background:var(--panel);color:var(--fg);font:500 13px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;overflow-wrap:anywhere;cursor:pointer;box-shadow:0 3px 0 #0007;transition:translate .12s}
-.c:not(.e):hover,.c:focus-visible{translate:0 -4px}
-.c b{display:block;padding:3px 2px;min-height:32px;background:#0008;font-size:14px}
-.c .m{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;background:radial-gradient(circle,var(--el),#0000 80%)}
-.c .lv{width:26px;height:26px;line-height:25px;border-radius:50%;background:var(--el);border:1px solid #fff;font-weight:700;font-size:13px}
-.c strong{display:block;background:#f4f1ff;color:#14162b;font-size:17px;padding:1px}
-.c.back{justify-content:center;align-items:center}
-.c.back::after{content:"";position:absolute;inset:14% 20%;border:2px solid #fff8;border-radius:50%;box-shadow:0 0 0 6px #fff2}
-.e{border:2px dashed var(--line);background:none;box-shadow:none}
-.sel{outline:3px solid var(--acc);translate:0 -6px}
-button.b,input{margin:3px;padding:10px 14px;border:0;border-radius:9px;font:700 16px "Barlow Condensed","Arial Narrow",sans-serif}
-button.b{background:var(--acc);color:#20160a;box-shadow:0 3px 0 #9a6b10;cursor:pointer}
-button.b:active{translate:0 3px;box-shadow:none}
-.ph{display:flex;flex-wrap:wrap;gap:4px}
-.ph span{padding:3px 9px;border-radius:99px;background:var(--panel);opacity:.6}
-.ph .on{background:var(--acc);color:#20160a;opacity:1;font-weight:700}
-hr{border:0;height:2px;background:linear-gradient(90deg,#0000,var(--acc),#0000)}
-.Gold{box-shadow:inset 0 0 14px #ffc400,0 3px 0 #0007}
-.Holographic{background:linear-gradient(135deg,#a3406e,#2f7d8c,#5b4bb0);background-size:200% 200%;animation:holo 3s linear infinite}
-.fGold{border-color:#e8b100}.fprism,.fHolographic{border-color:#d06cff}
-.c.tIron b{color:#c3ccd8}.c.tGold b{color:#ffd34d}.c.tprism b{color:#e3a0ff}
-#log{opacity:.8}
-.in{animation:in .45s ease-out}.hit{animation:hit .45s}
-.boom{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#c0392b;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:20px;pointer-events:none;animation:boom 1.3s forwards;z-index:9}
-@keyframes in{from{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.08)}}
-@keyframes hit{25%{transform:translateX(-7px)}50%{transform:translateX(7px);box-shadow:0 0 18px #f33}75%{transform:translateX(-4px)}}
-@keyframes holo{50%{background-position:100% 100%}}
-@keyframes prismShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes boom{0%{opacity:0;scale:.5}20%{opacity:1;scale:1.15}75%{opacity:1}100%{opacity:0;translate:0 -60px}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}.boom{animation:none}}
-.c{width:100%;container-type:inline-size;border-color:#000;background:#666}
-.c .art{position:relative;flex:57;display:block;border-bottom:2px solid #000;overflow:hidden}
-.c .bt{flex:43;display:flex;flex-direction:column;background:#984e4e;font-size:14cqw;overflow:hidden;padding:2px}
-.c .bt b{background:none;min-height:0;font-size:15cqw;padding:0}
-.c .lv{position:absolute;left:-7cqw;top:-7cqw;width:34cqw;height:34cqw;line-height:36cqw;background:#a8cde2;color:#000;border:2px solid #000;border-radius:50%;font-size:14cqw}
-.side{position:absolute;right:3cqw;top:3cqw;display:flex;flex-direction:column;align-items:center;gap:2cqw;width:20cqw}
-.els{display:flex;flex-direction:column;background:#0006;border-radius:20cqw}
-.el{width:16cqw;height:16cqw;border-radius:50%;border:1px solid #000}
-.kd{width:20cqw;height:20cqw;background:#a7e2c2;color:#000;border:2px solid #000;font-size:6cqw;overflow:hidden}
-.pw{position:absolute;left:-5cqw;bottom:3cqw;min-width:34cqw;padding:1cqw 4cqw;background:#7c0408;color:#fff;border:2px solid #000;border-radius:50%;font-weight:700;font-size:15cqw}
-.c.back,.c.shut::before{background:var(--sl)}
-.c.shut::before{content:"";position:absolute;inset:0;opacity:.6;z-index:3;pointer-events:none}
-.c.shut::after{content:"Kapalı";position:absolute;top:40%;left:0;right:0;z-index:4;font-weight:700}
-.hand .c{max-width:56px}
-.ok{outline:3px solid #5dff9b}.on{translate:0 -6px;outline-color:var(--acc)}
-#info{position:fixed;left:6px;top:20%;width:min(42vw,230px);z-index:8;background:var(--panel);border:2px solid var(--acc);border-radius:12px;padding:8px}
-#info .c{width:100%}#info:empty,#view:empty{display:none}
-#view{position:fixed;inset:8% 4%;overflow:auto;z-index:7;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px}
-.c.Holographic{background:linear-gradient(135deg,#a3406e,#2f7d8c,#5b4bb0);background-size:200% 200%}
-.c.fGold{border-color:#e8b100}.c.fprism{border-color:#d06cff}.c.fHolographic{border-color:#5ff}
-.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.art::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0}
-.c.tprism .art::after,.c.fprism .art::after{opacity:.58;mix-blend-mode:screen;background:linear-gradient(125deg,#ff5ee3,#5ef2ff,#ffe85e,#a855ff,#ff5ee3);background-size:260% 260%;animation:prismShift 4s linear infinite}
-.c.Gold .art::after,.c.tGold .art::after{opacity:.38;mix-blend-mode:screen;background:radial-gradient(circle at 30% 25%,#fff3b0,transparent 60%),linear-gradient(135deg,#ffd54f66,#b8860b55)}
-.c.Holographic .art::after,.c.fHolographic .art::after{opacity:.45;mix-blend-mode:color-dodge;background:linear-gradient(135deg,#ff6ec777,#4ef2ff77,#9d6bff77);background-size:220% 220%;animation:holo 3s linear infinite}
-.art .lv,.art .side,.art .pw{z-index:2}
-#find{display:block;width:100%}
-.ghost{position:fixed;margin:0;z-index:20;pointer-events:none}
-#turn{position:fixed;left:0;right:0;top:42%;z-index:19;padding:14px;text-align:center;font-size:30px;font-weight:700;background:#000c;color:var(--acc);pointer-events:none}
-#app.table{max-width:980px;--cw:min(16.5vw,13vh,120px);text-align:center}
-.table .ph{justify-content:center}
-.lane{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:6px 0;padding:6px;border-radius:14px;background:#0003}
-.lane>.row{grid-template-columns:repeat(5,var(--cw));margin:0;background:none}
-.piles{display:flex;gap:8px}
-.piles button.b{width:calc(var(--cw)*.7);aspect-ratio:5/7;margin:0;padding:2px;border:2px solid #000;font-size:14px;background:var(--panel);color:var(--fg);box-shadow:3px -3px 0 #555a8c,6px -6px 0 #000a}
-.table .fan{display:flex;justify-content:center;background:none;padding:10px 30px}
-.fan>.c{flex:0 1 var(--cw);width:var(--cw);min-width:34px;max-width:var(--cw);margin:0 -4px;transform-origin:50% 120%;transform:rotate(var(--r)) translateY(var(--y))}
-.fan>.c:hover{z-index:3}
-.fan.foe>.c{flex-basis:calc(var(--cw)*.55);max-width:calc(var(--cw)*.55)}
-@media(min-width:760px){.lane{flex-wrap:nowrap}.piles{flex-direction:column;gap:12px}.piles button.b{width:calc(var(--cw)*.55)}}
-#mute{display:block;margin:8px auto;background:var(--panel);color:var(--fg);box-shadow:none}
-#home:empty{display:none}#home{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(circle at 50% 20%,#3a3f7a,var(--bg) 70%);text-align:center;padding:24px 12px}
-#home h1{font-size:48px;margin:8px;color:var(--acc)}#home .menu{display:flex;flex-direction:column;max-width:320px;margin:auto}#home .how{max-width:520px;margin:auto;text-align:left;font-size:18px}
-#logbox{max-width:640px;margin:8px auto;background:var(--panel);border-radius:10px;padding:8px}#logbox div{max-height:180px;overflow:auto}
-.reveal>.c{animation:flip .6s backwards}
-@keyframes flip{from{transform:perspective(500px) rotateY(90deg) scale(.6);filter:brightness(3)}}
-.el,.kd{position:relative;overflow:hidden}.el img,.kd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.el img.h0{clip-path:polygon(0 0,100% 0,0 100%)}.el img.h1{clip-path:polygon(100% 0,100% 100%,0 100%)}
-#logbox[hidden]{display:none}
-.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;text-align:center}.swatch{margin:auto;border:2px solid #000;border-radius:8px}.swatch.sleeve{width:70px;aspect-ratio:591/886}.swatch.board{width:100%;aspect-ratio:16/9}
-.pair{display:flex}.pair button.b{flex:1;background:var(--panel);color:var(--fg);box-shadow:none}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Cinzel:wght@700;900&display=swap">
-<style id="arena">
-:root{--bg:#101530;--panel:#222a55;--line:#56609f;--acc:#f7bd45}
-body{background:radial-gradient(ellipse 90% 60% at 50% 45%,#2c3a7a,#101530 70%) fixed}
-#app{max-width:min(860px,100%)}
-h1,h2,h3{font-family:Cinzel,Georgia,serif;text-align:center;letter-spacing:.02em}
-h1{font-size:clamp(46px,13vw,84px);margin:5vh 0 14px;color:#ffe3a1;text-shadow:0 3px 0 #8a5a12,0 0 34px #f7bd4566}
-.menu{display:flex;flex-direction:column;align-items:center;gap:8px}
-.menu>button.b,.menu>input{width:min(320px,100%);margin:0}
-.menu>button.b{padding:14px;font-size:19px}
-button.b{border:1px solid #ffe7ad;background:linear-gradient(#ffd471,#e7a52c);border-radius:8px}
-button.b:hover{filter:brightness(1.1)}
-input,select{background:#0c1028;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
-.row{background:linear-gradient(180deg,#0006,#0003);border:1px solid #8c97d633;box-shadow:inset 0 0 26px #0007;gap:7px;padding:8px}
-.c{border-width:3px;border-color:color-mix(in srgb,var(--el,#8890c0) 70%,#fff);background:linear-gradient(160deg,color-mix(in srgb,var(--el,#444c80) 45%,#1a2046),#12162f);box-shadow:0 5px 10px #0009,inset 0 0 0 1px #0008}
-.c b{background:linear-gradient(#000c,#0007);border-bottom:1px solid color-mix(in srgb,var(--el,#888) 80%,#fff);letter-spacing:.02em}
-.c strong{background:linear-gradient(#fff,#d9d7ee);border-top:2px solid var(--el,#888)}
-.c .lv{box-shadow:0 0 10px var(--el,#888),inset 0 -5px 8px #0006;text-shadow:0 1px 2px #000}
-.c:not(.e):hover,.c:focus-visible{translate:0 -6px;box-shadow:0 12px 20px #000b,0 0 14px color-mix(in srgb,var(--el,#fff) 70%,#0000);z-index:2}
-.c.back{background:repeating-linear-gradient(45deg,#fff1 0 3px,#0000 3px 10px),var(--sl,#3b4a63);border-color:#d9b765}
-.c.back::after{border-color:#f7d98a;transform:rotate(45deg);border-radius:8px;inset:27% 27%;box-shadow:0 0 0 5px #f7d98a44}
-.e{border:2px dashed #7f8bd055;background:radial-gradient(circle,#8c97d622,#0000 70%);box-shadow:none}
-.sel{outline:3px solid var(--acc);box-shadow:0 0 22px var(--acc)!important}
-hr{height:3px;margin:12px 0;box-shadow:0 0 14px var(--acc)}
-.shop h3{margin:6px 0}
-.shop>div{background:linear-gradient(170deg,#2b356c,#171d40);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.ph{justify-content:center}
-</style>
-</head><body><div id="home"></div><div id="app"></div><details id="logbox"><summary>Oyun günlüğü</summary><div></div></details><div id="view"></div><div id="info"></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script src="kartlar.js"></script>
-<script>
-const MAX_FIELD=5,MAX_HAND=5,DECK=20;
-const is=(c,n)=>c.n.toLowerCase()==n;
-const special=c=>/2\.\s*giriş/i.test(c.t);
-const fits=(x,c)=>x&&x.n=="Chess God"||x&&[x.el,x.n,x.k].filter(Boolean).some(v=>v.toLowerCase()==c.req.toLowerCase());
-const combo=(l,v)=>l.length>1&&l.reduce((r,x)=>r.flatMap(t=>[t+num(x),t-num(x)]),[0]).some(t=>Math.abs(t)==v);
-const pair=(c,f)=>{let l=f.filter(x=>x!=c&&num(x)>=0);for(let m=1;m<1<<l.length&&m<4096;m++)if(combo(l.filter((x,i)=>m>>i&1),num(c)))return true;return false};
-const canPlay=(c,p)=>banned(c)?false:c.n.toLowerCase()=="nima dorki polish"&&nimas(c,p).length<5?false:c.n=="XYZ"&&!["void","minoso","zean"].every(n=>[...p.field,...p.grave].some(x=>x&&x.n.toLowerCase().startsWith(n)))?false:c.n=="Future Warrior Lord"&&!fwsum(fwl(p),12)?false:c.need&&!meets(c,p)?false:c.n=="Nima Dhenix"&&!p.field.some(x=>x&&is(x,"nima dorki polish")&&x.died)?false:c.n=="Perfect Heros"&&![...p.field,...P[0].grave,...P[1].grave].some(x=>x&&is(x,"vidıl"))?false:c.gy&&!(c.gy=="aiden"?[...P[0].grave,...P[1].grave].some(x=>is(x,"aiden")):c.gy=="10"?P[0].grave.length+P[1].grave.length>=10:[...P[0].grave,...P[1].grave].filter(x=>/soul/i.test(x.t)).length>=7)?false:c.n=="Grass Dragon"?false:soulShort(c,p)?false:c.multi?false:num(c)>=0?pair(c,p.hand):!c.req||p.field.some(x=>fits(x,c));
-const NUM=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
-const num=c=>c?NUM.indexOf(c.n.toLowerCase()):-1;
-function numSummon(...ix){let p=P[cur],c=sel;if(placed||P.step!=1){msg="Bu tur çağırma hakkını kullandın.";return render()}let s=p.field.indexOf(null);if(s<0){msg="Sahada boş yuva yok.";return render()}
-let m=[...new Set(ix)].map(i=>p.hand[i]);if(m.includes(c)||m.some(x=>!x||num(x)<0)||!combo(m,num(c)))return render();m.forEach(x=>p.hand.splice(p.hand.indexOf(x),1));p.grave.push(...m);P.free=true;c.req="";place(s,true);P.free=false}
-const tok=c=>((!c.mute&&c.fx)||"").toLowerCase().split(";").map(s=>s.trim()).filter(Boolean);
-const active=c=>tok(c).find(s=>!["hedef","saldiri","dayanik","engel","intikam"].includes(s.split(":")[0]));
-const val=(c,k)=>{let t=c.open&&tok(c).find(s=>s.split(":")[0]==k);return t?+(t.split(":")[1]||1):0};
-const auto=(c,re)=>{if(c&&c.open&&re.test(c.t)&&active(c))use(c)};
-const dies=x=>{let n=val(x,"dayanik");if(!n)return true;x.dmg=(x.dmg||0)+1;return x.dmg>=n};
-function use(c=sel){if(active(c)=="seal")return choose(c,P[1-cur].field.filter(x=>x&&!immune(x,c)),"seal");if(active(c)=="fear"){let p=P[cur];if(!P[1-cur].field.some(y=>y&&y.open&&active(y)&&active(y)!="fear")){msg="Rakip sahada kullanılacak efekt yok.";return render()}return choose(c,[...p.hand,...p.field.filter(x=>x&&x!=c)],"fear1")}let p=P[cur],o=1-cur,parts=active(c).split("?"),[k,v="1",d]=parts.at(-1).split(":");
-if(parts.length>1){let z=1+Math.random()*6|0,m=parts[0].match(/^zar>(\d)\$/),ok=m?z>+m[1]:Math.random()<.5,info=m?"Zar: "+z:ok?"Yazı":"Tura";
-if(!ok){c.used=true;sel=null;msg=info+", efekt gerçekleşmedi.";return render()}}
-if(["yoket","muhur","zayiflat","yari","sifirla","cal","iade","al","canlandir"].includes(k)){c.pk={k,v:+v,d:+d||0,n:k=="zayiflat"?1:+v};let l=targets(c);return choose(c,l,"sec")}
-if(k=="cekic"){if(lucky(cur)||Math.random()<.5||sans2(cur)&&Math.random()<.5){let l=P[o].field.filter(x=>x&&!immune(x,c));c.used=true;return choose(c,l,"secyok")}kill(cur,c);sel=null;msg="Hammer mezara gitti.";check();return render()}
-if(k=="cagirn"){c.pk={n:+v,d:d||""};return choose(c,handFor(c),"cagirn")}
-if(k=="gel")return choose(c,p.field.includes(null)?[...P[o].field.filter(x=>x&&!immune(x,c)),...p.grave,...P[o].grave]:[],"gel");
-if(k=="yolla")return choose(c,P[o].field.includes(null)?p.hand.filter(x=>x!=c):[],"yolla");
-if(k=="elcal")return choose(c,P[o].field.filter(x=>x&&!immune(x,c)),"elcal");
-if(P.some(z=>z.field.some(x=>x&&x!=c&&!is(c,"light ironmoon")&&!x.mute&&(is(x,"hell feet")||is(x,"justice god"))))){msg="Hell Feet sahada: efektler iptal.";return render()}
-let foes=()=>P[o].field.filter(x=>x&&!immune(x,c)),mine=()=>p.field.filter(x=>x&&x!=c),free=p.field.includes(null);
-if(k=="cry")return choose(c,[...foes(),...mine(),...(free?gv():[])],"cry");
-if(k=="yuzde"){c.pk={n:2,d:"demon",zero:1};return choose(c,handFor(c),"cagirn")}
-if(k=="isim"){c.pk={names:v.split(",")};return choose(c,named(c),"isim")}
-if(k=="elem"){c.pk={left:["fire","water","dirt","air"].concat(v=="s"?["special"]:[]),src:v=="s"?["hand"]:["deck"]};return choose(c,elems(c),"elem")}
-if(k=="topla"){c.base??=c.p;c.p=[...p.field,...P[o].field].reduce((r,x)=>r+(x&&x!=c&&/bacteria/i.test(x.el)?x.p:0),0);c.used=true;return render()}
-if(k=="sans"){c.used=true;P.lk=c.id;if(S.bot&&cur==1){let e=DB.map(d=>d.el);return elsec(e[Math.random()*e.length|0])}phase="elsec";return render()}
-if(k=="kili")return choose(c,mine(),"kili");
-if(k=="prank")return choose(c,[...mine(),...foes()],"prank");
-if(k=="yildiz"){if(c.p>0){msg="Gücü 0 olmalı.";return render()}c.pk={k:"yoket",v:10,d:0,n:10};return choose(c,targets(c),"sec")}
-if(k=="six")return choose(c,mine(),"six1");
-if(k=="infs")return choose(c,mine(),"infs");
-if(k=="eight")return choose(c,free?[...p.grave,...p.hand].filter(x=>P.prev?.includes(x.id)):[],"eight");
-if(k=="nima"){p.field.forEach(x=>{if(x&&x!=c&&/nima/i.test(x.n)){x.base??=x.p;x.p=c.p}});c.used=true;return render()}
-if(k=="lvg")return choose(c,[...foes(),...mine()],"lvg");
-if(k=="elyok")return choose(c,P[o].hand,"elyok");
-if(["mill","gom","delik","ez"].includes(k)){c.used=true;if(k=="mill")P[o].grave.push(...P[o].deck.splice(0,1));if(k=="gom")p.grave.push(...p.deck.splice(0,1));
-P.forEach((z,i)=>z.field.forEach(x=>{if(x&&x!=c&&!immune(x,c)&&(k=="delik"||k=="ez"&&(x.lv-5)*v>0))kill(i,x)}));if(k=="delik")P.forEach(z=>z.grave.length=0);msg=c.n+" efektini kullandı.";check();return render()}
-if(k=="ust"||k=="ters"){c.used=true;P.forEach((z,i)=>z.field.forEach(x=>{if(!x||x==c||immune(x,c))return;if(k=="ust"){if(x.p>c.p)kill(i,x)}else if(x.base!=null)x.p=Math.max(0,2*x.base-x.p)}));check();return render()}
-if(k=="klon"){c.used=true;for(let n=0;n<2;n++){let i=p.field.indexOf(null);if(i>=0)p.field[i]={...mk(c),n:c.n+" Token",fx:""}}let l=gv().filter(x=>P.prev?.includes(x.id));return l.length?choose(c,l,"al_mezar"):render()}
-if(k=="zarae")return choose(c,p.field.filter(x=>x&&x!=c&&active(x)),"zarae");
-if(k=="degis"){c.pk={key:v};return choose(c,[...foes(),...mine()],"degis")}
-if(k=="vidil"){c.used=true;if(!lucky(cur)&&Math.random()<.5&&!(sans2(cur)&&Math.random()<.5)){msg="Iska.";return render()}return choose(c,p.deck.filter(x=>/hero/i.test(x.n)),"al_deste")}
-if(k=="lvlg")return choose(c,p.field.filter(Boolean),"lvlg");
-if(k=="rast"){c.used=true;if(p.deck.length){let i=Math.random()*p.deck.length|0;P[o].hand.push(...p.deck.splice(i,1))}return render()}
-if(k=="carp")return choose(c,p.hand,"carp");
-if(k=="deg"){let l=[...p.grave];kill(cur,c);c.pk={n:10};return choose(c,l,"deg")}
-if(k=="bul")return choose(c,p.deck.filter(x=>(x.n+" "+x.t).toLowerCase().includes(v)),"al_deste");
-if(k=="eldeki"){c.six=c.p;return choose(c,P[o].hand,"six2")}
-if(k=="elsec"){c.pk={seal:v=="muhur"};return choose(c,[...foes(),...mine()],"elhedef")}
-if(k=="ye"){c.pk={n:+v};return choose(c,mine(),"ye")}
-if(k=="yut")return choose(c,mine(),"ye1");
-if(k=="hbd")return P[o].hand.length?(c.used=true,ask(o,c,P[o].hand,"hbd")):render();
-if(k=="bol"||k=="sil")return choose(c,[...foes(),...mine()],k);
-if(k=="calfx")return choose(c,foes().filter(x=>active(x)),"calfx");
-if(k=="esitle"){c.used=true;mine().forEach(x=>{x.base??=x.p;x.p=c.p});return render()}
-if(k=="bes5"){c.pk={n:2,d:""};return choose(c,free?p.hand.filter(x=>x!=c&&x.lv==5):[],"cagirn")}
-if(k=="don")return choose(c,[...mine(),...p.hand.filter(x=>x!=c),...p.grave],"don");
-if(k=="ikisi"){c.used=true;return choose(c,p.field.filter(Boolean),"ikisi")}
-if(k=="wend"){if(p.field.filter(Boolean).length!=1){msg="Sahanda yalnız 1 kart kalmalı.";return render()}c.used=true;let l=P[o].field.filter(Boolean);return l.length>1?ask(o,c,l,"sakla"):render()}
-if(k=="ad")return choose(c,[...mine(),...P[o].field.filter(Boolean),...p.hand.filter(x=>x!=c),...p.grave],"ad");
-if(k=="lvsec")return choose(c,[...foes(),...p.field.filter(Boolean)],"lvhedef");
-if(k=="happy"){if(c.atk){msg="Bu tur saldırdı.";return render()}return menu_ac(c,[["koy","Lvl 5 ve altı kart koy"],["ver","Rakibe Light kart ver"],["x10","Bir karta x10 güç"]])}
-if(k=="pert"){c.pk={n:3};return choose(c,p.deck,"pal")}
-if(k=="vworld"){let l=foes();c.pk={n:Math.floor(l.length/2)};let e=[...p.hand,...p.deck].find(x=>is(x,"earth"));if(e&&p.field.includes(null)){p.deck.includes(e)?take(p.deck,e):take(p.hand,e);p.hand.push(e);summon(e)}c.used=true;return c.pk.n?choose(c,l,"vyok"):render()}
-if(k=="imkansiz")return choose(c,p.hand.length>=3?p.hand.filter(x=>x!=c):[],"gizle");
-if(k=="ebedi")return choose(c,mine(),"ebedi");
-if(k=="lwiz"){c.used=true;draw1(p);let d=p.hand.at(-1);if(!d)return render();c.pk={E:d.el.split(",")[0],n:2,sent:[]};let l=lw(c);return l.length?choose(c,l,"lw2"):OPS.lwson(c)}
-if(k=="kapali"){c.used=true;c.open=false;return render()}
-if(k=="chef"){if(![...p.field].some(x=>x&&is(x,"crazy chef"))){msg="Sahada Crazy Chef yok.";return render()}kill(cur,c);return render()}
-if(k=="fdragon"){let l=foes();return l.length?choose(c,l,"fyok"):OPS.fyok(null,c)}
-if(k=="dhen")return choose(c,[...p.hand,...mine()],"dbedel");
-if(k=="peri")return choose(c,foes(),"peri1");
-if(k=="timus")return mine().length?choose(c,mine(),"timus1"):choose(c,foes(),"iptal");
-if(k=="iron")return choose(c,p.field.filter(x=>x&&x!=c&&iron(x)),"iron1");
-{let q=P[o],done=()=>{c.used=true;msg=c.n+" efektini kullandı.";check();render()},foe=()=>q.field.filter(x=>x&&!immune(x,c)),any=()=>[...foe(),...p.field.filter(x=>x&&x!=c)],rnd=l=>l[Math.random()*l.length|0];
-if(k=="muhurac"){p.seal.forEach(z=>p.hand.push(z.c));p.seal=[];return done()}
-if(k=="ikicek"){draw1(p);draw1(q);return done()}
-if(k=="yenile"){[p,q].forEach(z=>{let n=z.hand.length;z.deck.push(...z.hand.splice(0));shuffle(z.deck);while(n--&&z.deck.length)draw1(z)});return done()}
-if(k=="denge"){let [a,b]=p.hand.length>q.hand.length?[p,q]:[q,p];while(a.hand.length>b.hand.length)a.grave.push(take(a.hand,rnd(a.hand)));return done()}
-if(k=="doldur2"){while(p.hand.length<q.hand.length&&p.deck.length)draw1(p);return done()}
-if(k=="doga"){foe().filter(x=>x.el.includes("Nature")).forEach(x=>{kill(o,x);if(q.hand.length)q.grave.push(take(q.hand,rnd(q.hand)))});return done()}
-if(k=="hava"){foe().filter(x=>x.el.includes("Air")).forEach(x=>{let j=p.field.indexOf(null);if(j>=0){q.field[q.field.indexOf(x)]=null;p.field[j]=x}});return done()}
-if(k=="pihe"){let r=/plant|bacteria|water/i;foe().filter(x=>r.test(x.el)).forEach(x=>kill(o,x));q.hand.filter(x=>r.test(x.el)).forEach(x=>q.grave.push(take(q.hand,x)));return done()}
-if(k=="elal"){c.pk={n:+v};return choose(c,q.hand,"elal")}
-if(k=="zulf"){if(q.hand.length)q.grave.push(take(q.hand,rnd(q.hand)));if(q.hand.length)p.hand.push(take(q.hand,rnd(q.hand)));return done()}
-if(k=="yarimdeste"){q.grave.push(...q.deck.splice(0,q.deck.length>>1));return done()}
-if(k=="herhangi")return choose(c,any(),"herhangi");
-if(k=="olular"){p.hand.push(...p.grave.splice(0),...P[1-cur].grave.splice(0));return done()}
-if(k=="destesec")return choose(c,q.deck,"destesec");
-if(k=="yarim"){c.pk={n:foe().length>>1};return c.pk.n?choose(c,foe(),"vyok"):done()}
-if(k=="kemir")return choose(c,foe(),"kemir");
-if(k=="ozum"){c.base??=c.p;c.p=foe().reduce((r,x)=>r+(x.base??x.p),0);return done()}
-if(k=="boya"){P.forEach(z=>z.field.forEach(x=>{if(x&&!immune(x,c))x.el=d||active(c).split(":")[1].replace(/^./,m=>m.toUpperCase())}));return done()}
-if(k=="bosdirilt")return choose(c,p.field.includes(null)?gv():[],"bos");
-if(k=="mezarefekt")return choose(c,gv().filter(x=>active(x)),"zefekt");
-if(k=="kutu"){let z=lucky(cur)?3:Math.random()*6+1|0;msg="Zar: "+z;if(z==1)return choose(c,foe(),"secyok");if(z==2){c.pk={n:2};return choose(c,p.field.filter(x=>x&&x!=c),"kayip")}if(z==3)draw1(p);if(z==4)return choose(c,p.field.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function codes() {
+      return {
+        "itstimetokillthegame": "sleeve:star dead",
+        "bitterand": "sleeve:bitter",
+        "GTA0": "sleeve:gta0",
+        "BlueDemon": "sleeve:steranza",
+        "CIGP": "sleeve:season1",
+        "hahaha": "sleeve:goddess",
+        "HolyCow": "sleeve:holy",
+        "godly": "sleeve:ligiza",
+        "someargstuff": "sleeve:arg",
+        "release": "sleeve:frisk",
+        "invasion": "sleeve:button",
+        "looksliketotallynicegame": "sleeve:cool",
+        "oldpfp": "sleeve:alien",
+        "stronger": "sleeve:atesko",
+        "ddlc": "sleeve:doki",
+        "eggman": "sleeve:eggman",
+        "newyear": "sleeve:newyear",
+        "aidenandraven": "board:soul",
+        "allforwhat": "board:random",
+        "CIGP": "board:season1",
+        "happyhallowens": "board:sorry",
+        "eymenaus": "board:au",
+        "thankseymen": "board:gift",
+        "prison": "board:efe",
+        "happynewyear": "board:newyear"
+      };
+    }
+    function mine(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /codes/{code} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read, write: if mine(uid);
+
+      match /unlocks/{code} {
+        allow read: if mine(uid);
+        allow create, update: if mine(uid)
+          && (
+            (code in codes()
+              && request.resource.data.keys().hasOnly(['item'])
+              && request.resource.data.item == codes()[code])
+            ||
+            (code == "RELEASE"
+              && request.resource.data.keys().hasOnly(['item'])
+              && request.resource.data.item == "coin:500")
+          );
+      }
+    }
+  }
+}
