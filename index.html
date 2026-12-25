@@ -318,22 +318,6 @@ function picked(i){let q=P.pick,c=find(q.c);P.pick=null;phase="play";c.used=true
 Object.assign(OPS,{secyok:x=>kill(1-cur,x),secsifir:x=>{x.base??=x.p;x.p=0},xguc:(x,c)=>{x.base??=x.p;x.p*=+active(c).split(":")[1]},
 element:(x,c)=>{let E=e=>String(e).toLowerCase().split(/[\/,+&]/).map(v=>v.trim()),sel=E(x.el);P.forEach((z,i)=>z.field.forEach(y=>{if(y&&!immune(y,c)&&E(y.el).some(v=>sel.includes(v)))kill(i,y)}))}});
 function costPool(c){let p=P[cur];return p.field.filter(x=>x&&(x!=c||c.pay?.n>4||active(c)?.startsWith("bedel:5")))}
-Object.assign(OPS,{gucal:(x,c)=>{let n=x.p;kill(cur,x);c.base??=c.p;c.p+=n},
-bedel:(x,c)=>{let p=P[cur],q=P[1-cur],y=c.pay;y.sum+=x.lv;let i=p.field.indexOf(x);if(y.d=="heaven"){p.field[i]=null;q.hand.push(x)}else kill(cur,x);
-if(--y.n>0)return choose(c,costPool(c),"bedel");
-let foe=q.field.filter(z=>z&&!immune(z,c));
-if(y.d=="secyok"||y.d=="iptal")return choose(c,foe,y.d);
-if(y.d=="dirilt")return choose(c,p.grave,"dirilt");
-if(y.d=="hell")return choose(c,[...p.grave,...foe],"hell");
-if(y.d=="heaven")return choose(c,q.hand,"heaven");
-choose(c,[...p.hand,...p.deck].filter(z=>z.lv==y.sum),"cagir")},
-hell:x=>{let f=P[1-cur].field,i=f.indexOf(x);if(i>=0){f[i]=null;P[cur].hand.push(x)}summon(x)},
-heaven:x=>{take(P[1-cur].hand,x);P[cur].hand.push(x);summon(x)}});
-function numPool(c){let f=P[cur].field.filter(x=>x&&x!=c&&num(x)>0),can=(l,t)=>t==0||l.some((x,i)=>num(x)<=t&&can(l.slice(i+1),t-num(x)));return f.filter(x=>can(f.filter(y=>y!=x),5-c.pay.sum-num(x)))}
-Object.assign(OPS,{dokuz1:(x,c)=>{summon(x);x.guard=c.id;choose(c,P[cur].hand.filter(y=>num(y)>=0&&combo([x,y],9)),"dokuz2")},dokuz2:(x,c)=>{summon(x);x.guard=c.id},
-ver:(x,c)=>{x.fx0??=x.fx||"";x.fx=(x.fx||"")+";"+active(c).slice(4).replace("=",":")},iki:x=>{x.base??=x.p;x.p=P[cur].field.includes(x)?x.p*2:Math.floor(x.p/2)},
-bes:(x,c)=>{c.pay.sum+=num(x);kill(cur,x);if(c.pay.sum<5)return choose(c,numPool(c),"bes");c.base??=c.p;c.p*=2}});
-function targets(c){let p=P[cur],k=c.pk.k;if(k=="al")return p.hand.length<99?gv():[];if(k=="canlandir")return p.field.includes(null)?gv():[];if(k=="cal"&&!p.field.includes(null))return[];return P[1-cur].field.filter(x=>x&&!immune(x,c)&&!c.pk.done?.includes(x.id))}
 function handFor(c){return P[cur].field.includes(null)?P[cur].hand.filter(x=>x!=c&&new RegExp(c.pk.d,"i").test(x.el+" "+x.k+" "+x.n)):[]}
 Object.assign(OPS,{
 sec:(x,c)=>{let p=P[cur],o=1-cur,q=P[o],{k,v,d}=c.pk,i=q.field.indexOf(x),reset=()=>{x.p=x.base??x.p;x.open=true;x.used=false};
