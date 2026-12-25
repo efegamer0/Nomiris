@@ -1,4 +1,4 @@
-pparça halidne yollayacam
+
 // Banlı kartlar: adı buraya yaz veya sil
 const BAN_LISTESI=["Reaper","Retime","Bill"];
 
