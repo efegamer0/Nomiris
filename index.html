@@ -83,6 +83,7 @@ hr{border:0;height:2px;background:linear-gradient(90deg,#0000,var(--acc),#0000)}
 #logbox[hidden]{display:none}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;text-align:center}.swatch{margin:auto;border:2px solid #000;border-radius:8px}.swatch.sleeve{width:70px;aspect-ratio:591/886}.swatch.board{width:100%;aspect-ratio:16/9}
 .pair{display:flex}.pair button.b{flex:1;background:var(--panel);color:var(--fg);box-shadow:none}
+.lane>.step-btn{flex-shrink:0;max-width:7.5em;align-self:center;box-shadow:0 2px 12px #0008;margin-left:4px}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Cinzel:wght@700;900&display=swap">
 <style id="arena">
 :root{--bg:#101530;--panel:#222a55;--line:#56609f;--acc:#f7bd45}
@@ -688,7 +689,7 @@ q.value=FLT.q;q.oninput=()=>{FLT.q=q.value.toLocaleLowerCase("tr");apply()};bar.
 // Menü seçiminden sonra bekleyen efekt zincirini tamamla
 const elsec0=elsec;elsec=function(e){elsec0(e);if(P.own!=null&&phase=="play")resolve()};
 // Sürükle bırak: elden sahaya koy, kendi kartından rakibe saldır
-document.head.insertAdjacentHTML("beforeend",`<style>button[onclick="nextStep()"],button[onclick="end()"]{position:fixed;right:max(8px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:30;max-width:7.5em;box-shadow:0 2px 12px #0008}[onclick^="H("]{touch-action:pan-x}[onclick^="F("]{touch-action:none}#drag9{position:fixed;z-index:99;pointer-events:none;opacity:.85;margin:0}</style>`);
+document.head.insertAdjacentHTML("beforeend",`<style>[onclick^="H("]{touch-action:pan-x}[onclick^="F("]{touch-action:none}#drag9{position:fixed;z-index:99;pointer-events:none;opacity:.85;margin:0}</style>`);
 let DR=null,NOCLICK=0;
 addEventListener("pointerdown",e=>{let el=e.target.closest?.('[onclick^="H("],[onclick^="F("]');if(el&&e.button==0)DR={el,x:e.clientX,y:e.clientY,a:el.getAttribute("onclick")}});
 addEventListener("pointermove",e=>{if(!DR)return;if(!DR.g){if(Math.hypot(e.clientX-DR.x,e.clientY-DR.y)<12)return;let r=DR.el.getBoundingClientRect();DR.g=DR.el.cloneNode(true);DR.g.id="drag9";DR.g.removeAttribute("onclick");DR.g.style.width=r.width+"px";DR.g.style.height=r.height+"px";document.body.append(DR.g)}
@@ -737,7 +738,7 @@ if(dead.some(x=>x[1]==t)&&val(t,"intikam")&&!dead.some(x=>x[1]==a))dead.push([cu
 function fedog(toHand){let f=sel;P.forEach((p,o)=>p.field.forEach((c,i)=>{if(!c||c==f||immune(c,f))return;
 if(toHand&&p.hand.length<99){p.field[i]=null;c.open=true;c.used=false;c.p=c.base??c.p;p.hand.push(c);still=-1}else kill(o,c)}));f.used=true;sel=null;check();render()}
 function discard(a){let p=P[cur];if(a.length!=p.hand.length-7)return;a.forEach(i=>{let c=p.hand.find(x=>x.id==i);if(c)p.grave.push(take(p.hand,c))});phase="play";end(true)}
-function end(force){let p=P[cur];if(force!==true&&!p.field.some(Boolean)&&p.hand.some(c=>((special(c)&&!c.req)||!placed)&&canPlay(c,p))){msg="Sahan boş: önce kart koymalısın.";return render()}
+function end(force){let p=P[cur];if(force!==true&&P.step==1&&!p.field.some(Boolean)&&p.hand.some(c=>((special(c)&&!c.req)||!placed)&&canPlay(c,p))){msg="Sahan boş: önce kart koymalısın.";return render()}
 if(p.hand.length>7){sel=null;if(S.bot&&cur==1)return discard([...p.hand].sort((a,b)=>a.p-b.p).slice(0,p.hand.length-7).map(x=>x.id));phase="discard";return render()}
 still++;if(still>=6){msg=tie();phase="over";return render()}P[cur].lock=false;cur=1-cur;turn++;msg="";begin()}
 const BASE={sleeve:"#3b4a63",mat:"transparent"};
@@ -915,7 +916,8 @@ function lay(){let rows=[...$.querySelectorAll(":scope>.row")];$.classList.toggl
 let [foe,theirs,mine,hand]=rows,stacks=[...$.querySelectorAll(":scope>div")].filter(d=>d.querySelector('button[onclick^="pile"]'));
 [[foe,true],[hand,false]].forEach(([row,small])=>{if(!row)return;row.classList.add("fan");row.classList.toggle("foe",small);let n=row.children.length;
 [...row.children].forEach((c,i)=>{let d=i-(n-1)/2,step=Math.min(5,30/Math.max(n,1));c.style.setProperty("--r",(small?-d:d)*step+"deg");c.style.setProperty("--y",(small?-1:1)*d*d*1.5+"px")})});
-[theirs,mine].forEach((row,i)=>{let lane=document.createElement("div");lane.className="lane";lane.style.background=row.style.background;row.style.background="";row.before(lane);lane.append(row);if(stacks[i]){stacks[i].className="piles";lane.append(stacks[i])}})}
+let stepBtn=$.querySelector('button[onclick="nextStep()"],button[onclick="end()"]');
+[theirs,mine].forEach((row,i)=>{let lane=document.createElement("div");lane.className="lane";lane.style.background=row.style.background;row.style.background="";row.before(lane);lane.append(row);if(stacks[i]){stacks[i].className="piles";lane.append(stacks[i])}if(i==1&&stepBtn){stepBtn.classList.add("step-btn");lane.append(stepBtn)}})}
 // Ses efektleri (dosya gerekmez)
 let AC=null,HEARD={fx:0,grave:0,field:"",turn:""};
 document.addEventListener("pointerdown",()=>{AC??=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()});
@@ -956,7 +958,7 @@ const opened=pack;pack=function(){opened();if($.querySelector("h2")?.textContent
 let BEAT=0;setInterval(()=>{if(S.music===false||document.hidden||!AC)return;let n=[220,262,330,392,330,262,196,247,294,370,294,247][BEAT%12];tone(n,n,.6,"sine",0,.03);if(BEAT%6==0)tone(n/2,n/2,2.2,"triangle",0,.035);BEAT++},420);
 // Mağaza: kart arkaları ve oyun tahtaları (görsel: resimler/sleeve-Ad.png, board-Ad.png)
 const SHOPS={sleeve:["Kart arkaları","necmi,techsword,gold,dark,night,Tor,old,first edition,anime,CIGP,Soul,future dragon,hopefull despair,Nima,anime girl"],
-board:["Tahtalar","Universe,darkhole,night,midnight,gray,anime,morgin,play09,miu"]};
+board:["Tahtalar","Universe,darkhole,night,midnight,gray,anime,morgin"]};
 // Gizli aksesuarlar: ne ad ne kod yazılı; ad yalnız doğru kodla çözülür
 const LOCKED={"a9fdcdcd96885e0e4decffdf68367fdb25577a12c9f68d606987bfabc181bcd2":[37,105,82,234,119,79,15,111,9,83,61,74,96,11,245,227],"32ea8e5a1e62b917277998c266b6ab67c1f58795341139d460d13d40144ec314":[199,221,24,72,75,104,13,17,97,155,115,26,249],"cefb1b40e08830ed1600a9827abce98de2e87a5e89281673bcf352eccb1e8d73":[43,226,45,7,30,75,182,57,44,30,211],"51340f09c157c06c2b58dad582e8643baa9f3508f60f6cf22ae3868757ce350c":[43,108,32,179,220,14,127,156,4,6,219,45,152,134,110],"13605cf2490cc4c7a3eadf91bbae89cd880a5f343ff5e9de95c278cb46a0ec06":[211,3,95,7,65,198,87,101,152,10,185,162,97,132],"d73858012ed232af13c77c64576a1d894d51da2f9126c72903e6e4f043696b3d":[61,211,8,22,20,200,225,222,220,96,21,66,29,139],"730c60b063b42bbfa478e10a55c7fa191b69906d54e496c4d4ea4a029e1f197f":[210,73,208,15,207,160,204,97,223,120,239],"cc0db8629f198a0635f714e0b3620afedad3205d9d762b193de844e65c97ca04":[16,161,106,69,121,97,244,178,118,239,69,180,26],"efa76fab70c85a33463b2dfc25237eba6b50eca6512449010a510eff0d1583ad":[35,120,165,189,97,110,52,179,107,171],"5fef7937e42d6a84f574a72ee1c76e09d7b902e4a3add9e06a49f3a1c1811aa9":[40,59,123,44,131,16,224,222,115,46,178,137],"d8c79e6ad35ccd9cedb7c5a7dec8a8cabe2d73c288dc778e58daf9e2a9f5de21":[179,248,154,169,168,150,186,112,16,161,245,171,182],"5a85d7823310b72c0d619523e22cc127c16fce8b02d8e5ebd6e2b4a6bad8ef5e":[132,94,177,46,17,56,43,75,96,216,26],"b0a5bf7653f739df41b3544526c2b563e2d2bc6b05ea4b44ae7c68563c2c38e1":[114,109,39,127,0,124,70,98,108,90,227,136],"e70cb9fe161a16f7d95d2a731e2bf8bcf859aad307654be9f17856a737e0c189":[162,181,93,69,114,92,61,207,96,246,62,15,141],"cc6f117e967b146b9a47a148828607da53b3d5ca5786540085f5fcfaacafb1a5":[199,93,225,15,94,196,96,239,128,3,25],"1b392a13fad67c4292dfa28b55eac61131cce6df82ed87a93719427001d49f68":[66,8,87,58,233,69,12,46,44,5,62,162,62],"d7a2c8583abafd496bd4fd8e65bf56a3c18b1d6b05e00b3fcccbb5e5d3896cce":[166,177,144,222,237,172,64,120,228,255,121,87,111,208],"d9c848543031b5621a72f234d2be0fe0417147fad4e0e6c3e04d34b4c9a53713":[148,94,251,137,209,199,203,133,69,28],"64743cce233fbb182ba1aeb3b37abafb6e172e4d793553ff748e653a38e702b9":[212,9,123,56,237,208,203,245,20,132,31,30],"55c335358d4a582f19a6c7d137b9c234164beb4b2473e9f7fa0a2b7bb4748432":[123,246,158,135,167,239,45,169,238,98,21,90,14],"064b9e31b4f68ca8a4eb92bd6261edee050c1264ba8ccac48f306669c8823f39":[202,110,108,159,208,7,58,121,241,243,163],"d57aaf418478e26b7050f9054517604e38ca427dbe22017538a80ab4fcbc6ba7":[39,114,128,147,98,255,122,93],"bc4eff7faee511ceaa861222e2a4a0bbbeeeb06c989292813412badbe1dadb52":[210,151,86,36,7,86,237,134,34,173],"2e42ab752b0534e74811bf4e7bc83a5a2816981b1eeef7ebcac386c62c360e5e":[94,43,33,74,219,130,244,244,126,174,76,71,12]};
 const sha=async t=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)));
