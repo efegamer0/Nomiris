@@ -36,10 +36,11 @@ hr{border:0;height:2px;background:linear-gradient(90deg,#0000,var(--acc),#0000)}
 @keyframes in{from{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.08)}}
 @keyframes hit{25%{transform:translateX(-7px)}50%{transform:translateX(7px);box-shadow:0 0 18px #f33}75%{transform:translateX(-4px)}}
 @keyframes holo{50%{background-position:100% 100%}}
+@keyframes prismShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes boom{0%{opacity:0;scale:.5}20%{opacity:1;scale:1.15}75%{opacity:1}100%{opacity:0;translate:0 -60px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}.boom{animation:none}}
 .c{width:100%;container-type:inline-size;border-color:#000;background:#666}
-.c .art{position:relative;flex:57;display:block;border-bottom:2px solid #000}
+.c .art{position:relative;flex:57;display:block;border-bottom:2px solid #000;overflow:hidden}
 .c .bt{flex:43;display:flex;flex-direction:column;background:#984e4e;font-size:14cqw;overflow:hidden;padding:2px}
 .c .bt b{background:none;min-height:0;font-size:15cqw;padding:0}
 .c .lv{position:absolute;left:-7cqw;top:-7cqw;width:34cqw;height:34cqw;line-height:36cqw;background:#a8cde2;color:#000;border:2px solid #000;border-radius:50%;font-size:14cqw}
@@ -49,8 +50,8 @@ hr{border:0;height:2px;background:linear-gradient(90deg,#0000,var(--acc),#0000)}
 .kd{width:20cqw;height:20cqw;background:#a7e2c2;color:#000;border:2px solid #000;font-size:6cqw;overflow:hidden}
 .pw{position:absolute;left:-5cqw;bottom:3cqw;min-width:34cqw;padding:1cqw 4cqw;background:#7c0408;color:#fff;border:2px solid #000;border-radius:50%;font-weight:700;font-size:15cqw}
 .c.back,.c.shut::before{background:var(--sl)}
-.c.shut::before{content:"";position:absolute;inset:0;opacity:.6;z-index:1;pointer-events:none}
-.c.shut::after{content:"Kapalı";position:absolute;top:40%;left:0;right:0;z-index:2;font-weight:700}
+.c.shut::before{content:"";position:absolute;inset:0;opacity:.6;z-index:3;pointer-events:none}
+.c.shut::after{content:"Kapalı";position:absolute;top:40%;left:0;right:0;z-index:4;font-weight:700}
 .hand .c{max-width:56px}
 .ok{outline:3px solid #5dff9b}.on{translate:0 -6px;outline-color:var(--acc)}
 #info{position:fixed;left:6px;top:20%;width:min(42vw,230px);z-index:8;background:var(--panel);border:2px solid var(--acc);border-radius:12px;padding:8px}
@@ -58,7 +59,12 @@ hr{border:0;height:2px;background:linear-gradient(90deg,#0000,var(--acc),#0000)}
 #view{position:fixed;inset:8% 4%;overflow:auto;z-index:7;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px}
 .c.Holographic{background:linear-gradient(135deg,#a3406e,#2f7d8c,#5b4bb0);background-size:200% 200%}
 .c.fGold{border-color:#e8b100}.c.fprism{border-color:#d06cff}.c.fHolographic{border-color:#5ff}
-.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.art .lv,.art .side,.art .pw{z-index:1}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.art::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0}
+.c.tprism .art::after,.c.fprism .art::after{opacity:.58;mix-blend-mode:screen;background:linear-gradient(125deg,#ff5ee3,#5ef2ff,#ffe85e,#a855ff,#ff5ee3);background-size:260% 260%;animation:prismShift 4s linear infinite}
+.c.Gold .art::after,.c.tGold .art::after{opacity:.38;mix-blend-mode:screen;background:radial-gradient(circle at 30% 25%,#fff3b0,transparent 60%),linear-gradient(135deg,#ffd54f66,#b8860b55)}
+.c.Holographic .art::after,.c.fHolographic .art::after{opacity:.45;mix-blend-mode:color-dodge;background:linear-gradient(135deg,#ff6ec777,#4ef2ff77,#9d6bff77);background-size:220% 220%;animation:holo 3s linear infinite}
+.art .lv,.art .side,.art .pw{z-index:2}
 #find{display:block;width:100%}
 .ghost{position:fixed;margin:0;z-index:20;pointer-events:none}
 #turn{position:fixed;left:0;right:0;top:42%;z-index:19;padding:14px;text-align:center;font-size:30px;font-weight:700;background:#000c;color:var(--acc);pointer-events:none}
@@ -485,7 +491,6 @@ const gv=()=>[...P[cur].grave,...P[1-cur].grave];
 const nimas=(c,p)=>[...p.field,...P[0].grave,...P[1].grave].filter(x=>x&&x!=c&&/nima/i.test(x.n));
 function lov(r){return/lovely/.test(r||"")&&P[cur].field.some(x=>x&&!x.mute&&is(x,"lovely pastel"))?P[1-cur].field.filter(Boolean):[]}
 function summon(x){if(banned(x))return msg=x.n+" banlı.";if(is(x,"nima dhenix"))return msg="Nima Dhenix özel çağrılamaz.";let p=P[cur],s=p.field.indexOf(null);if(flower())return msg="Hate Flower: özel çağırma yok.";if(s<0)return msg="Sahada boş yuva yok.";for(let a of [p.deck,p.grave,p.hand]){let i=a.indexOf(x);if(i>=0)a.splice(i,1)}p.field[s]=x;x.open=true;x.entries++;auto(x,/\(zorunlu\)/i)}
-// Zincir: son eklenen ilk çözülür. P.own = turun sahibi
 function start_chain(link){P.chain=[link];P.own=cur;offer()}
 function offer(){let last=P.chain.at(-1),o=1-last.who,q=P[o],free=x=>x&&!x.used&&!P.chain.some(l=>l.id==x.id);
 let list=[...q.field.filter(x=>free(x)&&val(x,"engel")&&(!is(x,"brave heart")||last.kind=="attack")).map(x=>({x:x.id,kind:"block",label:"Engelle: "+x.n})),
@@ -553,7 +558,6 @@ else return false;
 c.used=true;sel=null;still=-1;check();render();return true}
 
 const plain=attack;attack=function(t){let a=sel;if(![a,t].some(x=>is(x,"one")&&!x.mute))return plain(t);a.atk=true;[a,t].forEach(x=>P.forEach(z=>{let i=z.field.indexOf(x);if(i>=0){z.field[i]=null;x.p=x.base??x.p;x.open=true;x.used=false;z.hand.push(x)}}));sel=null;still=-1;msg="One: iki kart da ele döndü.";check();render()};
-
 const hit=attack;attack=function(t){let a=sel;if(t&&!t.mute&&(is(t,"hate flower")||is(t,"stary night angel")&&t.p>0)){a.atk=true;if(is(t,"stary night angel")){t.base??=t.p;t.p=Math.max(0,t.p-1000)}sel=null;still=-1;msg="Saldırı engellendi.";return render()}return hit(t)};
 const reap=attack;attack=function(t){let a=sel,q=P[1-cur],had=t&&q.field.includes(t);let r=reap(t);if(had&&a&&/^over (despair|hope)/i.test(a.n)&&!q.field.includes(t))q.grave.push(...q.deck.splice(0,1));return r};
 const guard=attack;attack=function(t){let a=sel,n=P[1-cur].field.find(x=>x&&!x.mute&&is(x,"nima râ")&&x.turn!==turn);if(n){n.turn=turn;a.atk=true;sel=null;still=-1;msg="Nima Râ saldırıyı engelledi.";return render()}return guard(t)};
@@ -590,7 +594,6 @@ const stop=attack;attack=function(t){if(is(sel,"le foddu brick")||t&&is(t,"le fo
 const old=begin;begin=function(){old();P[cur].field.forEach((c,i)=>{if(c&&is(c,"le foddu brick")&&(c.age=(c.age||0)+1)>3)P[cur].field[i]=null});render()};
 const set0=place;place=function(...a){let c=sel,p=P[cur],h=c&&is(c,"eternity happiness")&&p.hand.find(x=>is(x,"happy"));if(c&&is(c,"eternity happiness")&&!h){msg="Elinde Happy olmalı.";return render()}set0(...a);if(!c||!p.field.includes(c))return;if(h){take(p.hand,h);P[1-cur].hand.push(h);return render()}if(P.some(z=>z.field.some(x=>x&&x!=c&&is(x,"point")))&&p.hand.length)choose(c,p.hand,"gom1")};
 OPS.gom1=(x,c)=>{let p=P[cur];p.grave.push(take(p.hand,x));c.used=false};
-// Mirror ve Nima Dhenix: hedef alınınca sahibine sorulur
 for(let op of Object.keys(OPS))if(!["ayna","racagir"].includes(op)){let f=OPS[op];OPS[op]=(x,c,ctx)=>{let o=1-cur,q=P?.[o];if(x&&c&&!c.skip&&q?.field.includes(x)){let m=q.hand.find(y=>is(y,"mirror"))||(is(x,"nima dhenix")?x:null);if(m&&q.field.includes(c)|| m&&P[cur].field.includes(c)){return ask(o,c,[m,c],"ayna",false,{op,t:x.id,m:m.id})}}return f(x,c,ctx)}}
 OPS.ayna=(y,c,{op,t,m})=>{let o=1-cur,q=P[o],x=find(t);if(y.id!=m){c.skip=1;OPS[op](x,c);c.skip=0;return}if(y===x){let i=q.field.indexOf(x);q.field[i]=null;(q.away??=[]).push(x);msg="Nima Dhenix 1 tur oyundan çıktı."}else{q.grave.push(take(q.hand,y));msg="Mirror efekti yansıttı.";c.skip=1;OPS[op](c,c);c.skip=0}};
 OPS.racagir=(x,c,{o})=>{let z=P[o];if(x===c)return;kill(o,x);let i=z.grave.indexOf(c),s=z.field.indexOf(null);if(i>=0&&s>=0){z.grave.splice(i,1);z.field[s]=c;c.open=true}};
@@ -599,7 +602,6 @@ const die=kill;kill=function(o,c){die(o,c);if(!P[o].grave.includes(c))return;if(
 const lay2=place;place=function(...a){let c=sel;lay2(...a);if(!c||!P[cur].field.includes(c))return;c.norm=1;if(is(c,"nima dhenix"))P[cur].grave=P[cur].grave.filter(x=>!is(x,"nima dorki polish"))};
 const back=begin;begin=function(){back();let z=P[cur];z.field.forEach(c=>{if(c?.temp){c.p-=c.temp;c.temp=0}});z.away=(z.away||[]).filter(x=>{let i=z.field.indexOf(null);if(i<0)return true;z.field[i]=x;return false});render()};
 const eq=render;render=function(){P?.forEach?.(z=>{let r=z.field?.find(x=>x&&!x.mute&&is(x,"nima râ"));if(r)z.field.forEach(y=>{if(y&&y!=r&&/nima/i.test(y.n)){y.base??=y.p;y.p=r.p}})});eq()};
-// Baby Skeleton ve Sweking
 for(let op of Object.keys(OPS))if(!["ayna","racagir"].includes(op)){let f=OPS[op];OPS[op]=(x,c,ctx)=>{let foe=x&&c&&P?.[1-cur]?.field.includes(x),r=f(x,c,ctx);if(foe&&is(c,"sweking"))c.mark=x.id;if(foe&&is(x,"baby skeleton")&&P[cur].field.includes(c))kill(cur,c);return r}}
 const bite=attack;attack=function(t){let a=sel,o=1-cur,was=t&&is(t,"baby skeleton")&&P[o].field.includes(t),r=bite(t);if(was&&!P[o].field.includes(t)&&P[cur].field.includes(a))kill(cur,a);return r};
 const fall=kill;kill=function(o,c){if(is(c,"light ironmoon")&&!c.mute&&P[o].field.some(x=>x&&iron(x)))return;fall(o,c);if(!P[o].grave.includes(c))return;if(c.bonus){c.p-=c.bonus;c.bonus=0}if(c.mark){let id=c.mark;c.mark=0;P.forEach((z,i)=>z.field.forEach(x=>{if(x&&x.id==id)kill(i,x)}))}};
@@ -608,7 +610,6 @@ const grave={"despair warrior":g=>100*g.filter(x=>x.el.includes("Dark")).length,
 const draw9=render;render=function(){P?.forEach?.(z=>z.field?.forEach(c=>{let f=c&&!c.mute&&grave[c.n.toLowerCase()];if(f){let b=f([...P[0].grave,...P[1].grave]);c.p+=b-(c.bonus||0);c.bonus=b}}));draw9()};
 const war=attack;attack=function(t){if(t&&!t.mute&&(is(t,"evil efe")||is(t,"killer whale of darkness"))){sel.atk=true;sel=null;still=-1;msg="Savaşta yok edilemez.";return render()}return war(t)};
 const end9=kill;kill=function(o,c){if(!c.mute&&(is(c,"cursed snake")||is(c,"%70 demon")))return;end9(o,c);if(P[o].grave.includes(c)&&is(c,"papy"))P.forEach(z=>z.field.forEach(x=>{if(x&&is(x,"gaster")&&!x.ten){x.ten=1;x.base??=x.p;x.p*=10}}))};
-// saldırı kuralları: zorunlu hedef, x2, engelleme/yönlendirme
 const rules=attack;attack=function(t){let a=sel,o=1-cur,q=P[o],first=q.field.find(x=>x&&!x.mute&&(is(x,"the fish")||is(x,"stop")));
 if(first&&t!==first){msg="Önce "+first.n+" kartına saldırmalısın.";return render()}
 if(t&&!a.skip){let z=q.field.find(x=>x&&x!=t&&!x.mute&&(is(x,"zarar")||is(x,"hope zarar")));if(z){a.skip=1;return ask(o,a,q.field.filter(Boolean),"yonlendir")}
@@ -642,35 +643,28 @@ P.forEach(z=>z.field.forEach(x=>{if(x&&x.shield!=null&&!x.trap)x.open=true}));
 p.field.forEach(c=>{if(!c||c.mute)return;if(c.back){c.fx=c.lh>0?"lhero":"";c.back=0;c.used=false}if(is(c,"nima poshly"))q.field.forEach(x=>{if(x){x.base??=x.p;x.p=Math.floor(x.p/10);if(x.p<=0)kill(1-cur,x)}})});
 let sf=p.hand.find(x=>is(x,"soul follower"));if(sf&&empty()){take(p.hand,sf);let n=p.hand.length;p.grave.push(...p.hand.splice(0));while(n--&&q.hand.length)q.grave.push(take(q.hand,q.hand[Math.random()*q.hand.length|0]));p.field[0]=sf;sf.open=true}
 let l=p.hand.find(x=>is(x,"life")||is(x,"death"));if(l&&(empty()||p.hand.length==1)){P.ld=l.id;P.menu={id:l.id,opts:[["e",l.n+" kullan"],["h","Kullanma"]]};if(S.bot&&cur==1)return menu("e");phase="menu"}render()};
-// rakip mezardan seçilen kart önce senin mezarına alınır
 for(let op of Object.keys(OPS))if(!["gel","mezarcagir","racagir","asit","dirilt10","ayna","yonlendir","kalkan"].includes(op)){let f=OPS[op];OPS[op]=(x,c,ctx)=>{let q=P?.[1-cur],k=x&&q?q.grave?.indexOf(x):-1;if(k>=0){q.grave.splice(k,1);P[cur].grave.push(x)}return f(x,c,ctx)}}
-// Nima: kapandıktan sonra güçle (saldırıyla) yok edilemez
 const downed=x=>x&&x.down&&/nima (licent|poshly|bosh|rorki)/i.test(x.n);
 const n9=attack;attack=function(t){if(downed(t)){sel.atk=true;sel=null;still=-1;msg="Kapalı Nima güçle yok edilemez.";return render()}return n9(t)};
 const k9=kill;kill=function(o,c){if(!c.mute&&is(c,"nima rorki")&&!c.down&&P[o].field.includes(c)){c.down=1;c.open=false;return}k9(o,c);if(c.down&&P[o].grave.includes(c))c.down=0;if(c.shield===turn&&P[o].field.includes(c))c.down=1};
 const b10=begin;begin=function(){b10();P[cur].field.forEach(c=>{if(c?.down){c.down=0;c.shield=null;c.open=true}});render()};
 const pl=place;place=function(...a){let c=sel;pl(...a);let p=P[cur];if(c&&is(c,"nima dorki polish")&&p.field.includes(c)){nimas(c,p).slice(0,5).forEach(x=>{if(p.field.includes(x))kill(cur,x)});render()}};
-// Secret Hero: kartlar kapalı görünür, açık sayılır
 const paintS=render;render=function(){let l=P?.some?.(z=>z.field?.some(x=>x&&!x.mute&&is(x,"secret hero")))?P.flatMap(z=>z.field.filter(x=>x&&x.open&&!is(x,"secret hero"))):[];l.forEach(x=>x.open=false);try{paintS()}finally{l.forEach(x=>x.open=true)}};
 const opening=begin;begin=function(){opening();P[cur].field.forEach(c=>{if(c&&/demon eymen/i.test(c.n)&&(c.boost||0)<2){c.boost=(c.boost||0)+1;c.base??=c.p;c.p*=2}})};
 
-// Görünmeyen kartlar (desteler, rakip eli): kart "istediğin/seç/bak/gör" demiyorsa rastgele
 const pickFrom=choose;choose=function(c,items,op,...r){let q=P[1-cur],hid=x=>P[cur].deck.includes(x)||q.deck.includes(x)||q.hand.includes(x),t=(c.t||"").toLocaleLowerCase("tr"),random=/rastgele|bakmadan/.test(t),open=items.filter(x=>!hid(x));
 let take9=items.every(x=>P[cur].deck.includes(x))&&!/çek/.test(t)&&/(^|[\s.,])al(ır|ın|abilir|ma)?($|[\s.,])|al eline|ekle/.test(t);
 if(items.length&&!take9&&(random||!open.length&&!/istedi|seç|bakıp|gör/.test(t))){c.used=true;OPS[op](items[Math.random()*items.length|0],c);check();return render()}
 return pickFrom(c,!take9&&open.length&&!/istedi|seç|bakıp|gör/.test(t)?open:items,op,...r)};
 
-// Akıllı bot: zararlı efekt rakibe, güçlendirme kendine, bedel en zayıftan
 const think=choose;choose=function(c,items,op,...r){if(S.bot&&cur==1&&!P.human&&items.length){
 let mine=x=>P[1].field.includes(x)||P[1].hand.includes(x),harm=["secyok","secsifir","iptal","kemir","vyok","sil","bol","calfx","cr","pc","herhangi"].includes(op)||op=="sec"&&!["al","canlandir"].includes(c.pk?.k),help=["iki","xguc","ver","x10","lvlg","kili"].includes(op),cost=["bedel","ye","ye1","kurban","iron1","gom1","ver1","carp","dbedel","ks1","ke1","kayip"].includes(op);
 if(harm||help){let l=items.filter(x=>harm?!mine(x):mine(x));if(!l.length){c.used=true;return render()}items=l}else if(cost)items=[[...items].sort((a,b)=>a.p-b.p)[0]]}
 return think(c,items,op,...r)};
-// Akıllı bot: çoklu gereksinimli ve numaralı kartları da çağırır
 const simple=botStep;botStep=function(g){if(g===P&&S.bot&&cur==1&&(P.own??cur)==1&&phase=="play"&&P.step==1&&!placed){let p=P[1],again=()=>setTimeout(botStep,900,g);
 for(let c of p.hand.filter(x=>x.multi&&!x.tryM).sort((a,b)=>b.p-a.p)){let m=materials(c);if(m&&m.reduce((t,x)=>t+x.p,0)<c.p&&canPlay(c,p)!==null){c.tryM=1;sel=c;multiSummon();return again()}}
 for(let c of p.hand.filter(x=>num(x)>=0).sort((a,b)=>b.p-a.p)){let l=p.hand.map((x,i)=>i).filter(i=>p.hand[i]!=c&&num(p.hand[i])>=0).slice(0,8);for(let m=1;m<1<<l.length;m++){let ix=l.filter((v,i)=>m>>i&1),cards=ix.map(i=>p.hand[i]);if(combo(cards,num(c))&&cards.reduce((t,x)=>t+x.p,0)<c.p&&p.field.includes(null)){sel=c;numSummon(...ix);return again()}}}}
 return simple(g)};
-// Oyun hissi: çağırma, yok olma ve efekt bildirimi
 document.head.insertAdjacentHTML("beforeend",`<style>#fxb{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:60;pointer-events:none;padding:.5em 1.2em;border-radius:99px;background:#111d;color:#fff;font-weight:700;max-width:90vw;text-align:center}</style>`);
 let FXI=new Set(),FXG=0,FXM="",FXP=null;
 const feel=render;render=function(){feel();if(!P?.[0]?.field)return;let ids=P.flatMap(z=>z.field.filter(Boolean).map(x=>x.id)),dead=P[0].grave.length+P[1].grave.length,fresh=FXP===P;
@@ -679,15 +673,12 @@ if(ids.some(i=>!FXI.has(i))){tone(330,660,.18,"triangle");tone(495,990,.22,"sine
 if(dead>FXG){tone(180,50,.35,"sawtooth");if(!calm)document.getElementById("app").animate?.([{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(-4px)"},{transform:"none"}],{duration:280})}
 if(msg&&msg!=FXM&&/efekt|engelle|yansıt|Tuzak|Second/.test(msg)){let b=document.createElement("div");b.id="fxb";b.textContent=msg;document.getElementById("fxb")?.remove();document.body.append(b);tone(700,1200,.25,"sine");b.animate?.([{opacity:0,scale:.8},{opacity:1,scale:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:1600}).finished?.then?.(()=>b.remove())}}
 FXP=P;FXI=new Set(ids);FXG=dead;FXM=msg};
-// Deste kurucu: arama, element ve level filtresi
 let FLT={q:"",el:"",lv:""};
 const plain9=builder;builder=function(){plain9();let row=$.querySelector(".row");if(!row)return;let list=items(),bar=document.createElement("p"),opt=(v,t,cur)=>`<option value="${v}" ${v===cur?"selected":""}>${t}</option>`,els9=[...new Set(DB.flatMap(d=>String(d.el).split(/\s*,\s*/)))].filter(Boolean).sort();
 bar.innerHTML=`<input id="fq" placeholder="Kart ara (ad veya metin)"> <select id="fe">${opt("","Tüm elementler",FLT.el)}${els9.map(e=>opt(e,e,FLT.el)).join("")}</select> <select id="fl">${opt("","Tüm leveller",FLT.lv)}${[...Array(16).keys()].map(i=>opt(""+i,"Lvl "+i,FLT.lv)).join("")}${opt("16","MAX",FLT.lv)}</select> <span id="fn"></span>`;
 row.before(bar);let q=bar.querySelector("#fq"),apply=()=>{let n=0;[...row.children].forEach((d,i)=>{let c=DB.find(x=>x.n==base(list[i]));let ok=c&&!banned(c)&&(!FLT.q||(c.n+" "+c.t).toLocaleLowerCase("tr").includes(FLT.q))&&(!FLT.el||String(c.el).includes(FLT.el))&&(FLT.lv===""||Math.min(16,c.lv)==+FLT.lv);d.style.display=ok?"":"none";n+=ok});bar.querySelector("#fn").textContent=n+" kart"};
 q.value=FLT.q;q.oninput=()=>{FLT.q=q.value.toLocaleLowerCase("tr");apply()};bar.querySelector("#fe").onchange=e=>{FLT.el=e.target.value;apply()};bar.querySelector("#fl").onchange=e=>{FLT.lv=e.target.value;apply()};apply()};
-// Menü seçiminden sonra bekleyen efekt zincirini tamamla
 const elsec0=elsec;elsec=function(e){elsec0(e);if(P.own!=null&&phase=="play")resolve()};
-// Sürükle bırak: elden sahaya koy, kendi kartından rakibe saldır
 document.head.insertAdjacentHTML("beforeend",`<style>button[onclick="nextStep()"],button[onclick="end()"]{position:fixed;right:max(8px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:30;max-width:7.5em;box-shadow:0 2px 12px #0008}[onclick^="H("]{touch-action:pan-x}[onclick^="F("]{touch-action:none}#drag9{position:fixed;z-index:99;pointer-events:none;opacity:.85;margin:0}</style>`);
 let DR=null,NOCLICK=0;
 addEventListener("pointerdown",e=>{let el=e.target.closest?.('[onclick^="H("],[onclick^="F("]');if(el&&e.button==0)DR={el,x:e.clientX,y:e.clientY,a:el.getAttribute("onclick")}});
@@ -764,7 +755,6 @@ else if(phase=="elsec")h+=`<p>Bir element seç:</p>`+[...new Set(DB.flatMap(d=>d
 else if(phase=="menu")h+=`<p>Seç:</p>`+P.menu.opts.map(([v,t])=>btn(t,`menu('${v}')`)).join("");
 else if(phase=="over")h+=btn("Yeni oyun","start()");
 else{
-
 if(sel&&active(sel)&&me.field.includes(sel)&&sel.open&&!sel.used)h+=btn("Efekti kullan","useAsk()");
 if(sel&&is(sel,"fedog")&&me.field.includes(sel)&&sel.open&&!sel.used)h+=btn("Sahayı yok et","fedog(false)")+btn("Ele döndür","fedog(true)");h=`<div class="ph">${["Çekme","İlk bekleme","Saldırı","Son bekleme","Bitiş"].map((n,i)=>`<span class="${i==P.step?"on":""}">${n}</span>`).join("")}</div>`+h;h+=P.step<3?btn(P.step==1?"Saldırıya geç":"Son beklemeye geç","nextStep()"):btn("Turu bitir","end()")+btn("Menü","phase='pass';render()")}
 if(phase=="guess")h=h.replace(/<div class="row">(?![\s\S]*<div class="row">)[\s\S]*?<\/div><p>/,"<p>");
@@ -780,7 +770,6 @@ const names=()=>[...new Set(DB.map(d=>d.n))];
 const inDeck=n=>myDeck().filter(x=>x==n).length;
 const owned=n=>(NEW.some(d=>d.n==n)?3:0)+START.filter(d=>d.n==n).length+(S.col[n]||0);
 function builder(){S.use??=[-1,-1];let d=myDeck();$.innerHTML=`<h2>Deste kur: ${d.length}/20</h2><p>${decks().map((x,i)=>btn((i==(S.ed||0)?"✓ ":"")+"Deste "+(i+1),`S.ed=${i};save();builder()`)).join("")}${btn("Yeni deste","S.ed=decks().push([])-1;save();builder()")}</p><p>Aynı karttan en fazla 3. Başlangıç destesi değişmez.</p>`+`<div class="row">`+items().map((k,i)=>{let n=base(k);return`<div>${card({...DB.find(x=>x.n==n),id:"d"+i,open:true,...look(k)},false,"")}<div>${inDeck(k)} / ${Math.min(3,have(k))}</div><div>${k==n?"":k.slice(n.length+3)}</div>${btn("−",`edit(${i},-1)`)}${btn("+",`edit(${i},1)`)}</div>`}).join("")+`</div><p>${[0].map(i=>btn(`Oyunda kullanılan: ${useOf(i)<0?"başlangıç destesi":"Deste "+(useOf(i)+1)}`,`cycle(${i})`)).join("")}</p><p>Özel deste 20 kart olunca, yeni oyunda kullanılır.</p>`+btn("Başlangıç destesini kopyala","setDeck(START.map(d=>d.n))")+btn("Boşalt","setDeck([])")+btn("Yeni oyun başlat","start()")+btn("Geri","render()")}
-// Deste girdisi: düz kart "Ad", özel kopya "Ad / Gold / ..." (koleksiyondaki anahtar)
 const base=k=>k.split(" / ")[0];
 function look(k){let o={art:"",tx:"",f:""};k.split(" / ").slice(1).forEach(p=>{if(p.endsWith(" çerçeve"))o.f=p.slice(0,-8);else if(p=="Holographic"||(p=="Gold"&&!o.art))o.art=p;else o.tx=p});return o}
 const have=k=>k==base(k)?owned(k):S.col[k]||0;
@@ -803,12 +792,9 @@ function menu(m=""){let col=Object.entries(S.col);$.innerHTML=`<h2>Mağaza (${S.
 function pack(){let cost=PACKS[PK][1];if(S.coin<cost)return menu("Jeton yetmiyor. Maç kazanınca 100 jeton gelir.");S.coin-=cost;let h="<h2>Paket</h2><div class='row'>";for(let i=0;i<5;i++){let r=roll([["Common",50],["UnCommon",30],["Rare",14],["SuperRare",5],["UltraRare",1]]),src=packPool(),l=src.filter(d=>String(d.r).replace(/\s/g,"").toLowerCase()==r.toLowerCase());if(!l.length){if(DB.some(d=>/^(common|uncommon|rare|superrare|ultrarare)$/i.test(String(d.r).replace(/\s/g,"")))){i--;continue}l=src}
 let c=mk(l[Math.random()*l.length|0]);c.art=roll([["",88],["Gold",10],["Holographic",2]]);c.tx=roll([["",80],["Iron",10],["Gold",8],["prism",2]]);c.f=roll([["",80],["Gold",13],["prism",5],["Holographic",2]]);
 let key=[c.n,c.art,c.tx,c.f&&c.f+" çerçeve"].filter(Boolean).join(" / ");S.col[key]=(S.col[key]||0)+1;h+=card(c,false,"")}save();$.innerHTML=h+"</div>"+btn("Bir paket daha","pack()")+btn("Mağazaya dön","menu()")}
-// Online altyapısı: tüm oyun durumu ve bekleyen seçim tek JSON metni
 function snapshot(){return JSON.stringify({v:1,players:[...P],cur,turn,placed,phase:phase=="face"?"play":phase,msg,still,id,pick:P.pick||null,react:P.r||null,guess:P.g??null,paid:!!P.paid,step:P.step,free:P.free,chain:P.chain,own:P.own,fx:P.fx,log:P.log})}
 function restore(json){let d=JSON.parse(json);P=d.players;({cur,turn,placed,phase,msg,still,id}=d);P.pick=d.pick;P.r=d.react;P.g=d.guess;P.paid=d.paid;P.step=d.step;P.free=d.free;P.chain=d.chain;P.own=d.own;P.fx=d.fx;P.log=d.log;sel=null;P.sac=null;render();if(S.bot&&cur==1&&phase!="over")setTimeout(botStep,900,P)}
-// Şu an karar vermesi gereken oyuncu (0 veya 1)
 const waiting=()=>phase=="pick"?P.pick.who??cur:phase=="react"?1-P.chain.at(-1).who:phase=="guess"?1-cur:cur;
-// ---- Online: oyunu oda kuran yürütür, katılan yalnız hamle gönderir ----
 let NET=null;
 const ACTS=["place","numSummon","multiSummon","useAsk","fedog","tryAttack","nextStep","end","picked","menu","elsec","answer","guess","cancel","discard"];
 function cancel(){P.pick=null;phase="play";if(P.own!=null)return resolve();render()}
@@ -842,7 +828,6 @@ let peer=wire(new Peer());peer.on("open",()=>{let c=peer.connect("tcg-oyun-"+cod
 c.on("open",()=>c.send({cos:{sleeve:S.sleeve,mat:S.mat,name:S.name},join:decks()[useOf(1)>=0?useOf(1):useOf(0)]||[]}));c.on("close",lost);
 c.on("data",m=>{NET.cos=m.cos;DB=m.els.map(el=>({el}));NET.ready=true;restore(m.state)});
 ACTS.forEach(f=>window[f]=(...a)=>{c.send({f,a:f=="tryAttack"?[a[0].id]:a,sel:sel?.id,sac:P.sac?.id});sel=null;P.sac=null})})}
-// ---- Masa üstü seçim, kart detayı, mezar ve deste ----
 let INS=null,MARK=[],KEY="";
 function piles(o){return`<div>${btn(`Mezar (${P[o].grave.length})`,`pile(${o},'grave')`)}${btn(`Deste (${P[o].deck.length})`,`pile(${o},'deck')`)}</div>`}
 const panel=(id,h)=>document.getElementById(id).innerHTML=h;
@@ -873,31 +858,25 @@ add(`<p>Feda edilecek malzemeleri seç.</p>`);if(MARK.length&&valid(sel,MARK.map
 if(sel.req)add(`<p>${P.sac?"Şimdi bir yuvaya dokun.":"Feda edilecek parlayan karta iki kez bas."}</p>`);
 add(btn("İptal","sel=null;P.sac=null;render()"))}}
 const shown=render;render=function(){shown();if(phase!="pick")panel("view","");deco()};
-// Fear Heart yok ettiği kartın gücünü alır
 const fight=attack;attack=function(t){let a=sel,pair=[[a,t,a.p,t.p],[t,a,t.p,a.p]];fight(t);
 for(let [x,y,,yp] of pair)if(is(x,"fear heart")&&P.some(p=>p.field.includes(x))&&P.some(p=>p.grave.includes(y))){x.base??=x.p;x.p+=yp}};
-// Hollow: mezara soul kartı gidince elden sahaya gelir
 function souls(){if(!P||phase=="over"||(NET&&NET.me==1))return;let fresh=false,hit=false;
 P.forEach(p=>{[...p.deck,...p.hand,...p.field.filter(Boolean)].forEach(c=>c.gs=0);p.grave.forEach(c=>{if(soul(c)&&!c.gs){c.gs=1;fresh=true}})});
 if(!fresh)return;P.forEach((p,o)=>{let h=p.hand.find(c=>is(c,"hollow")&&!c.done),slot=p.field.indexOf(null);if(!h||slot<0)return;take(p.hand,h);p.field[slot]=h;h.open=true;h.done=true;hit=true;
 let q=P[1-o];for(let n=p.grave.filter(soul).length;n>0;n--){let a=q.hand.length?q.hand:q.deck;if(a.length)q.grave.push(a.splice(a==q.hand?Math.random()*a.length|0:a.length-1,1)[0])}msg="Hollow sahaya geldi."});
 if(hit){check();souls()}}
 const drawn=render;render=function(){souls();drawn()};
-// Kart görseli: resimler/KartAdı.png yoksa gri alan kalır
 const NOART=new Set();
 document.addEventListener("error",e=>{let n=e.target.dataset?.art;if(n){NOART.add(n);e.target.remove()}},true);
-// Deste kurucu: arama ve güncel deste
 let QUERY="";
 function sift(){$.querySelectorAll(".row>div").forEach(t=>{let n=t.querySelector(".c")?.dataset.n,d=DB.find(x=>x.n==n);t.hidden=!!d&&!`${d.n} ${d.el} ${d.k} ${d.t}`.toLocaleLowerCase("tr").includes(QUERY.toLocaleLowerCase("tr"))})}
 new MutationObserver(()=>{let h=$.querySelector("h2");if(!h?.textContent.startsWith("Deste kur")||document.getElementById("find"))return;
 let count={};myDeck().forEach(n=>count[n]=(count[n]||0)+1);
 h.insertAdjacentHTML("afterend",`<p>${Object.entries(count).map(([n,q])=>n+" ×"+q).join(", ")||"Deste boş."}</p><input id="find" placeholder="Ara: ad, element, tür, efekt">`);
 let box=document.getElementById("find");box.value=QUERY;box.oninput=()=>{QUERY=box.value;sift()};sift()}).observe($,{childList:true});
-// Kartlar eski yerinden yeni yerine kayar
 const still_render=render;render=function(){let old=new Map([...$.querySelectorAll(".c[data-id]")].map(e=>[e.dataset.id,e.getBoundingClientRect()]));still_render();lay();
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
 $.querySelectorAll(".c[data-id]").forEach(e=>{let a=old.get(e.dataset.id);if(!a)return;let b=e.getBoundingClientRect(),x=a.left-b.left,y=a.top-b.top;if(Math.abs(x)+Math.abs(y)>8)e.animate([{transform:`translate(${x}px,${y}px)`,zIndex:5},{transform:"none",zIndex:5}],{duration:350,easing:"ease-out"})})};
-// Saldırı, mezara gitme ve tur animasyonları
 const hitting=attack;attack=function(t){P.fx={a:sel.id,t:t.id,n:Date.now()+Math.random()};hitting(t)};
 let SEEN=0,TURN="";
 function ghost(x,frames,o){let g=x.el.cloneNode(true);g.removeAttribute("onclick");g.removeAttribute("data-id");g.classList.add("ghost");g.classList.remove("sel","ok","on");
@@ -910,13 +889,11 @@ ghost(t,[{transform:"none"},{transform:"none",offset:.6},{transform:"translateX(
 old.forEach((x,id)=>{if(P.some(p=>p.grave.some(c=>c.id===id))&&!$.querySelector(`.c[data-id="${id}"]`))ghost(x,[{opacity:1,transform:"none"},{opacity:1,filter:"sepia(1) hue-rotate(-50deg) saturate(5)",transform:"scale(1.15)",offset:.3},{opacity:0,transform:"translateY(40px) scale(.2) rotate(25deg)"}],{duration:650,delay:wait,fill:"backwards"})});
 let now=cur+":"+turn;if(now!=TURN&&P.own==null&&$.querySelector(".row")){TURN=now;document.getElementById("turn")?.remove();
 let d=document.createElement("div");d.id="turn";d.textContent=NET?(cur==NET.me?"Senin turun":"Rakibin turu"):"Oyuncu "+(cur+1)+" turu";document.body.append(d);setTimeout(()=>d.remove(),1100)}};
-// Masa düzeni: eller yelpaze, sahaların yanında mezar ve deste yığını
 function lay(){let rows=[...$.querySelectorAll(":scope>.row")];$.classList.toggle("table",rows.length>=3);if(rows.length<3)return;
 let [foe,theirs,mine,hand]=rows,stacks=[...$.querySelectorAll(":scope>div")].filter(d=>d.querySelector('button[onclick^="pile"]'));
 [[foe,true],[hand,false]].forEach(([row,small])=>{if(!row)return;row.classList.add("fan");row.classList.toggle("foe",small);let n=row.children.length;
 [...row.children].forEach((c,i)=>{let d=i-(n-1)/2,step=Math.min(5,30/Math.max(n,1));c.style.setProperty("--r",(small?-d:d)*step+"deg");c.style.setProperty("--y",(small?-1:1)*d*d*1.5+"px")})});
 [theirs,mine].forEach((row,i)=>{let lane=document.createElement("div");lane.className="lane";lane.style.background=row.style.background;row.style.background="";row.before(lane);lane.append(row);if(stacks[i]){stacks[i].className="piles";lane.append(stacks[i])}})}
-// Ses efektleri (dosya gerekmez)
 let AC=null,HEARD={fx:0,grave:0,field:"",turn:""};
 document.addEventListener("pointerdown",()=>{AC??=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()});
 function tone(f,to,len,type,at=0,vol=.12){if(!AC||S.mute)return;let t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len)}
@@ -929,13 +906,11 @@ HEARD={fx:HEARD.fx,grave,field:field.join(),turn:turnNow}}
 const mute=document.createElement("button");mute.className="b";mute.id="mute";const label=()=>mute.textContent=S.mute?"Ses: kapalı":"Ses: açık";
 mute.onclick=()=>{S.mute=!S.mute;save();label()};document.body.append(mute);
 const silent=render;render=function(){silent();label();sounds()};
-// Ana menü ve nasıl oynanır
 const home=h=>document.getElementById("home").innerHTML=h;
 function mainMenu(){home(`<h1>Nomiris</h1><div class="menu">${NET?btn("Oyuna dön","home('')")+btn("Online oyundan çık","location.reload()"):(S.bot?btn("Devam et","home('')"):"")+btn("Bota karşı yeni oyun","play(true)")+btn("Online: oda kur","home('');host()")+`<input id="code" placeholder="Oda kodu">`+btn("Odaya katıl","join();home('')")+btn("Deste kur","home('');builder()")+btn("Mağaza","home('');menu()")}${btn("Nasıl oynanır","howTo()")}${btn("Müzik aç / kapat","S.music=S.music===false;save()")}</div>`)}
 function play(bot){S.bot=bot;save();home("");start()}
 function howTo(){home(`<div class="how"><h2>Nasıl oynanır</h2><ul>${["Desten 20 kart; aynı karttan en fazla 3. Sahada 5 yuva var, can puanı yok.","Tur sırası: Çekme, İlk bekleme, Saldırı, Son bekleme, Bitiş. İlk turda çekme ve saldırı yok.","Turda 1 çağırma hakkın var; özel çağırmalar (2. giriş) hariç. Normal çağırma ilk beklemede yapılır.","Güçlü kart kazanır. Eşitlikte iki kart da mezara gider.","Kapalı kartın efekti çalışmaz; saldırınca veya saldırılınca açılır.","Sayı kartlarını elden feda edip toplama veya çıkarmayla kart çağırırsın.","Rakip efekt kullanınca veya saldırınca karşılık verebilirsin; son eklenen ilk çözülür.","Tur sonunda elinde 7'den fazla kart varsa fazlasını atarsın.","Deste, saha ve elin biterse kaybedersin."].map(x=>`<li>${x}</li>`).join("")}</ul>${btn("Geri","mainMenu()")}</div>`)}
 const menuButton=document.createElement("button");menuButton.className="b";menuButton.textContent="Ana menü";menuButton.onclick=()=>mainMenu();document.getElementById("logbox").after(menuButton);
-// Oyun günlüğü: yalnız iki oyuncunun da gördüğü olaylar
 const note=t=>{if(!P)return;(P.log??=[]).unshift(t);P.log.length=Math.min(P.log.length,60)};
 const who=i=>"Oyuncu "+(i+1),shownName=c=>c.open?c.n:"kapalı bir kart";
 const used=use;use=function(c=sel){note(`${who(cur)}: ${c.n} efektini kullandı.`);return used(c)};
@@ -949,27 +924,18 @@ field.forEach(([c,i])=>{if(!LF.includes(c.id))note(`${who(i)}: ${shownName(c)} s
 grave.forEach(([c,i])=>{if(!LG.includes(c.id))note(`${who(i)}: ${c.n} mezara gitti.`)});
 LF=field.map(x=>x[0].id);LG=grave.map(x=>x[0].id)}
 const logged=render;render=function(){track();logged();document.querySelector("#logbox div").innerHTML=(P?.log||[]).map(t=>`<div>${t}</div>`).join("")};
-// Paket açma: kartlar sırayla döner
 const opened=pack;pack=function(){opened();if($.querySelector("h2")?.textContent!="Paket")return;let row=$.querySelector(".row");row.classList.add("reveal");
 [...row.children].forEach((c,i)=>{c.style.animationDelay=i*.35+"s";let special=/Gold|Holographic|prism/.test(c.className);tone(special?600:300,special?1200:450,.2,"triangle",i*.35+.1)})};
-// Müzik: kısa, özgün bir döngü (dosya gerekmez)
 let BEAT=0;setInterval(()=>{if(S.music===false||document.hidden||!AC)return;let n=[220,262,330,392,330,262,196,247,294,370,294,247][BEAT%12];tone(n,n,.6,"sine",0,.03);if(BEAT%6==0)tone(n/2,n/2,2.2,"triangle",0,.035);BEAT++},420);
-// Mağaza: kart arkaları ve oyun tahtaları (görsel: resimler/sleeve-Ad.png, board-Ad.png)
 const SHOPS={sleeve:["Kart arkaları","necmi,techsword,gold,dark,night,Tor,old,first edition,anime,CIGP,Soul,future dragon,hopefull despair,Nima,anime girl"],
 board:["Tahtalar","Universe,darkhole,night,midnight,gray,anime,morgin,play09,miu"]};
-// Gizli aksesuarlar: ne ad ne kod yazılı; ad yalnız doğru kodla çözülür
-const LOCKED={"a9fdcdcd96885e0e4decffdf68367fdb25577a12c9f68d606987bfabc181bcd2":[37,105,82,234,119,79,15,111,9,83,61,74,96,11,245,227],"32ea8e5a1e62b917277998c266b6ab67c1f58795341139d460d13d40144ec314":[199,221,24,72,75,104,13,17,97,155,115,26,249],"cefb1b40e08830ed1600a9827abce98de2e87a5e89281673bcf352eccb1e8d73":[43,226,45,7,30,75,182,57,44,30,211],"51340f09c157c06c2b58dad582e8643baa9f3508f60f6cf22ae3868757ce350c":[43,108,32,179,220,14,127,156,4,6,219,45,152,134,110],"13605cf2490cc4c7a3eadf91bbae89cd880a5f343ff5e9de95c278cb46a0ec06":[211,3,95,7,65,198,87,101,152,10,185,162,97,132],"d73858012ed232af13c77c64576a1d894d51da2f9126c72903e6e4f043696b3d":[61,211,8,22,20,200,225,222,220,96,21,66,29,139],"730c60b063b42bbfa478e10a55c7fa191b69906d54e496c4d4ea4a029e1f197f":[210,73,208,15,207,160,204,97,223,120,239],"cc0db8629f198a0635f714e0b3620afedad3205d9d762b193de844e65c97ca04":[16,161,106,69,121,97,244,178,118,239,69,180,26],"efa76fab70c85a33463b2dfc25237eba6b50eca6512449010a510eff0d1583ad":[35,120,165,189,97,110,52,179,107,171],"5fef7937e42d6a84f574a72ee1c76e09d7b902e4a3add9e06a49f3a1c1811aa9":[40,59,123,44,131,16,224,222,115,46,178,137],"d8c79e6ad35ccd9cedb7c5a7dec8a8cabe2d73c288dc778e58daf9e2a9f5de21":[179,248,154,169,168,150,186,112,16,161,245,171,182],"5a85d7823310b72c0d619523e22cc127c16fce8b02d8e5ebd6e2b4a6bad8ef5e":[132,94,177,46,17,56,43,75,96,216,26],"b0a5bf7653f739df41b3544526c2b563e2d2bc6b05ea4b44ae7c68563c2c38e1":[114,109,39,127,0,124,70,98,108,90,227,136],"e70cb9fe161a16f7d95d2a731e2bf8bcf859aad307654be9f17856a737e0c189":[162,181,93,69,114,92,61,207,96,246,62,15,141],"cc6f117e967b146b9a47a148828607da53b3d5ca5786540085f5fcfaacafb1a5":[199,93,225,15,94,196,96,239,128,3,25],"1b392a13fad67c4292dfa28b55eac61131cce6df82ed87a93719427001d49f68":[66,8,87,58,233,69,12,46,44,5,62,162,62],"d7a2c8583abafd496bd4fd8e65bf56a3c18b1d6b05e00b3fcccbb5e5d3896cce":[166,177,144,222,237,172,64,120,228,255,121,87,111,208],"d9c848543031b5621a72f234d2be0fe0417147fad4e0e6c3e04d34b4c9a53713":[148,94,251,137,209,199,203,133,69,28],"64743cce233fbb182ba1aeb3b37abafb6e172e4d793553ff748e653a38e702b9":[212,9,123,56,237,208,203,245,20,132,31,30],"55c335358d4a582f19a6c7d137b9c234164beb4b2473e9f7fa0a2b7bb4748432":[123,246,158,135,167,239,45,169,238,98,21,90,14],"064b9e31b4f68ca8a4eb92bd6261edee050c1264ba8ccac48f306669c8823f39":[202,110,108,159,208,7,58,121,241,243,163],"d57aaf418478e26b7050f9054517604e38ca427dbe22017538a80ab4fcbc6ba7":[39,114,128,147,98,255,122,93],"bc4eff7faee511ceaa861222e2a4a0bbbeeeb06c989292813412badbe1dadb52":[210,151,86,36,7,86,237,134,34,173],"2e42ab752b0534e74811bf4e7bc83a5a2816981b1eeef7ebcac386c62c360e5e":[94,43,33,74,219,130,244,244,126,174,76,71,12]};
-const sha=async t=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)));
-const unlock=async code=>{let d=LOCKED[[...await sha("i:"+code)].map(v=>v.toString(16).padStart(2,"0")).join("")];if(!d)return;let k=await sha("k:"+code);return new TextDecoder().decode(new Uint8Array(d.map((v,i)=>v^k[i%32])))};
 const PRICE=200;
 function skin(t,n){let h=[...n].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360;return`url(resimler/${encodeURIComponent(t+"-"+n)}.png) center/cover, linear-gradient(135deg,hsl(${h} 45% ${t=="board"?22:42}%),hsl(${(h+60)%360} 45% ${t=="board"?12:22}%))`}
 const slot=t=>t=="sleeve"?"sleeve":"mat";
 menu=function(m=""){let tile=(t,n,locked)=>{let k=t+":"+n,have=S.own.includes(k),on=S[slot(t)]==skin(t,n);return`<div><div class="swatch ${t}" style="background:${skin(t,n)}"></div><div>${n}</div>${have?btn(on?"✓":"Kullan",`wear('${t}','${n}')`):locked?"<small>Kodla</small>":btn(PRICE+" jeton",`buy('${t}','${n}')`)}</div>`};
 $.innerHTML=`<h2>Mağaza (${S.coin} jeton)</h2><p>${m}</p>${btn("Paketler","shopTab(0)")}${btn("Aksesuarlar","shopTab(1)")}${btn("Oyuna dön","render()")}`+(TAB==0?packShop():`<p><input id="gift" placeholder="Kod"> ${btn("Kodu kullan","redeem()")}</p>`+Object.entries(SHOPS).map(([t,[title,sale]])=>`<h3>${title}</h3>${btn("Varsayılan",`wear('${t}','')`)}<div class="shop">${sale.split(",").map(n=>tile(t,n)).join("")}${S.own.filter(k=>k.startsWith(t+":")&&!sale.split(",").includes(k.slice(t.length+1))).map(k=>tile(t,k.slice(t.length+1))).join("")}</div>`).join(""))};
-// Paketler: ad, fiyat, tema (null = tüm kartlar)
 const PACKS=[["Karışık paket",100,null],["Demon paketi",150,d=>/demon/i.test(d.n+" "+d.k)],["Nima paketi",150,d=>/nima/i.test(d.n)],["İskelet paketi",150,d=>/skeleton|sans|papy|gaster/i.test(d.n+" "+d.k)],["Bakteri paketi",150,d=>/bacteria/i.test(d.el)],["Hero paketi",150,d=>/hero/i.test(d.n)],["Slime paketi",150,d=>/slime/i.test(d.n+" "+d.k)],["Virtual paketi",150,d=>/virtual/i.test(d.n)],["Future Warrior paketi",150,d=>/future/i.test(d.n)],["Lovely paketi",150,d=>/lovely/i.test(d.n)],["Hope paketi",150,d=>/hope/i.test(d.n)]];
 let PK=0,TAB=0;
-// Temalı paket: tema kartları + her zaman aynı kalan en az 12 farklı başka kart
 function packParts(i){let f=PACKS[i][2],all=[...new Map(DB.filter(d=>!banned(d)).map(d=>[d.n.toLowerCase(),d])).values()];if(!f)return[all,[]];let main=all.filter(f),rest=all.filter(d=>!f(d)),step=Math.max(1,rest.length/12|0);return[main,Array.from({length:12},(_,k)=>rest[(k*step+i*7)%rest.length])]}
 function packPool(){let [a,b]=packParts(PK);return b.length&&(!a.length||Math.random()<.4)?b:a}
 function packShop(){return`<div class="shop">${PACKS.map(([n,c],i)=>`<div><h3>${n}</h3>${btn(c+" jeton",`buyPack(${i})`)}${btn("İçindekiler",`peek(${i})`)}</div>`).join("")}</div>`}
@@ -978,22 +944,51 @@ function peek(i){let [a,b]=packParts(i),list=l=>l.map(d=>d.n).join(", ");$.inner
 function shopTab(t){TAB=t;menu()}
 function wear(t,n){S[slot(t)]=n?skin(t,n):BASE[slot(t)];save();menu()}
 function buy(t,n){if(S.coin<PRICE)return menu("Jeton yetmiyor.");S.coin-=PRICE;S.own.push(t+":"+n);wear(t,n)}
-async function redeem(){let code=document.getElementById("gift").value.trim().toUpperCase(),k=await unlock(code);if(!k)return menu("Kod geçersiz.");
-if(!FB||!USER)return menu("Kodu kullanmak için önce hesabına giriş yap.");
-try{await cloud().collection("unlocks").doc(code).set({item:k})}catch(e){return menu("Sunucu onaylamadı: "+e.code)}
-VER.add(k);if(!S.own.includes(k))S.own.push(k);save();menu(k.split(":")[1]+" açıldı.")}
-// Gizli aksesuar yalnız sunucunun onayladığı kayıtla geçerli
+
+// Firestore kod kontrolü: codes/{code} -> { item: "sleeve:..." | "board:..." | "coin:500" }
+const codeDocs=code=>FB.db.collection("codes").doc(code);
+async function redeem(){
+  let raw=document.getElementById("gift")?.value.trim();
+  if(!raw)return menu("Bir kod gir.");
+  if(!FB||!USER)return menu("Kodu kullanmak için önce hesabına giriş yap.");
+  let candidates=[...new Set([raw,raw.toLowerCase(),raw.toUpperCase()])];
+  let snap=null,usedCode=raw;
+  try{
+    for(let c of candidates){
+      let d=await codeDocs(c).get();
+      if(d.exists){snap=d;usedCode=c;break}
+    }
+    if(!snap)return menu("Kod geçersiz.");
+    let unlockRef=cloud().collection("unlocks").doc(usedCode);
+    let already=await unlockRef.get();
+    if(already.exists)return menu("Bu kod zaten kullanıldı.");
+    let item=snap.data()?.item;
+    if(!item)return menu("Kod geçersiz.");
+    if(String(item).startsWith("coin:")){
+      let amt=Number(String(item).split(":")[1])||0;
+      await unlockRef.set({item});
+      S.coin=(S.coin||0)+amt;
+      save();
+      return menu(`+${amt} jeton eklendi.`);
+    }
+    await unlockRef.set({item});
+    VER.add(item);
+    if(!S.own.includes(item))S.own.push(item);
+    save();
+    return menu(item.split(":")[1]+" açıldı.");
+  }catch(e){
+    return menu("Kod doğrulanamadı: "+(e.code||e.message));
+  }
+}
 let VER=new Set();
 const forSale=k=>{let [t,n]=k.split(":");return !!SHOPS[t]?.[1].split(",").includes(n)||!SHOPS[t]};
 function enforce(){S.own=S.own.filter(k=>forSale(k)||VER.has(k));VER.forEach(k=>{if(!S.own.includes(k))S.own.push(k)});
 for(let t in SHOPS){let sl=slot(t);if(S[sl]!=BASE[sl]&&String(S[sl]).startsWith("url(")&&![...SHOPS[t][1].split(","),...S.own.filter(k=>k.startsWith(t+":")).map(k=>k.slice(t.length+1))].some(n=>skin(t,n)==S[sl]))S[sl]=BASE[sl]}}
-async function loadUnlocks(){VER=new Set();if(USER)try{(await cloud().collection("unlocks").get()).forEach(d=>VER.add(d.data().item))}catch(e){NOTE="Aksesuarlar doğrulanamadı: "+e.code}enforce()}
-// Günlük yalnız oyun ekranında
+async function loadUnlocks(){VER=new Set();if(USER)try{(await cloud().collection("unlocks").get()).forEach(d=>{let it=d.data()?.item;if(it&&!String(it).startsWith("coin:"))VER.add(it)})}catch(e){NOTE="Aksesuarlar doğrulanamadı: "+e.code}enforce()}
 new MutationObserver(()=>{let game=!!$.querySelector(".lane")||$.querySelector("h2")?.textContent=="Bot oynuyor";document.getElementById("logbox").hidden=!game;if(!game)$.classList.remove("table")}).observe($,{childList:true});
 const artName=(n,i=S.art?.[n]||0)=>`${n}${i?"_"+i:""}_art`;
 function nextArt(n){let i=(S.art?.[n]||0)+1,done=v=>{(S.art??={})[n]=v;save();document.getElementById("info").innerHTML="";render()},img=new Image();
 img.onload=()=>done(i);img.onerror=()=>done(0);img.src=`resimler/${encodeURIComponent(artName(n,i))}.png`}
-// Hesap: S (jeton, koleksiyon, desteler, aksesuarlar) Firestore'da users/{uid}
 let FB=null,USER=null,SYNC=false,TIMER=0,NOTE="";
 if(window.firebase){firebase.initializeApp({apiKey:"AIzaSyA-FxCfM7DKeiZcA92hG0SK8Vyl29RuG7Q",authDomain:"tcgnomiris.firebaseapp.com",projectId:"tcgnomiris",appId:"1:201571980669:web:d2ec709f813391a9bce814"});FB={auth:firebase.auth(),db:firebase.firestore()}}
 const cloud=()=>FB.db.collection("users").doc(USER.uid);
@@ -1010,7 +1005,6 @@ async function auth(kind){let v=id=>document.getElementById(id).value.trim(),a=F
 try{if(kind=="google")await a.signInWithPopup(new firebase.auth.GoogleAuthProvider());else if(kind=="in")await a.signInWithEmailAndPassword(v("mail"),v("pass"));else if(kind=="up")await a.createUserWithEmailAndPassword(v("mail"),v("pass"));else{await a.sendPasswordResetEmail(v("mail"));NOTE="Sıfırlama e-postası gönderildi.";account()}}
 catch(e){NOTE="Olmadı: "+e.code;account()}}
 async function signOutNow(){clearTimeout(TIMER);if(SYNC)await upload();SYNC=false;await FB.auth.signOut();try{localStorage.removeItem("tcg")}catch(e){}location.reload()}
-// Sade ana menü, ayarlar ve oyuncu adları
 const small=h=>`<div class="pair">${h}</div>`;
 mainMenu=function(){home(`<h1>Nomiris</h1><div class="menu">`+(NET?btn("Oyuna dön","home('')")+btn("Online oyundan çık","location.reload()"):(S.bot?btn("Devam et","home('')"):"")+btn("Oyna","playMenu()")+btn("Deste kur","home('');builder()")+btn("Mağaza","home('');menu()"))+small(btn("Nasıl oynanır","howTo()")+btn("Ban listesi","banPage()")+btn("Ayarlar","settings()"))+`</div>`)};
 function banPage(){home(`<div class="menu"><h2>Ban listesi</h2><p>Bu kartlar paketlerden çıkmaz, desteye eklenmez, çağrılamaz.</p><p>${BAN_LISTESI.join("<br>")}</p>${btn("Geri","mainMenu()")}</div>`)}
@@ -1019,8 +1013,8 @@ function settings(){home(`<div class="menu"><h2>Ayarlar</h2><input id="n1" maxle
 document.getElementById("n1").value=S.name||"";document.getElementById("n2").value=S.name2||""}
 function saveNames(){let v=i=>document.getElementById(i).value.replace(/[<>]/g,"").trim().slice(0,16);S.name=v("n1");S.name2=v("n2");save();mainMenu()}
 const playerName=i=>String((NET?NET.cos?.[i]?.name:i==0?S.name:S.bot?"Bot":S.name2)||`Oyuncu ${i+1}`).slice(0,16);
-// Yalnız ekrandaki yazı değişir; oyun mantığı "Oyuncu 1/2" ile çalışmaya devam eder
 new MutationObserver(()=>{let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(n.parentNode.nodeName=="SCRIPT")continue;let t=n.nodeValue.replace(/Oyuncu ([12])(?!\d)/g,(m,d)=>playerName(d-1));if(t!=n.nodeValue)n.nodeValue=t}}).observe(document.body,{childList:true,subtree:true});
 start();
 mainMenu();
 </script></body></html>
+```[cite: 1]
