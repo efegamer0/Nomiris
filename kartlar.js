@@ -374,6 +374,22 @@ const KARTLAR = [
   { n: "Bone Hero", el: "Fire", k: "Skeleton", lv: 16, p: 4000, t: "mezara kart yollayarak +1000 power kazanır bu kart. rakibin sahaya kart koyarak saldırıyı geçersiz kılar.", fx: "ye:1", r: "Rare" },
   { n: "Fire hero", el: "Fire", k: "Skeleton", lv: 16, p: 5000, t: "x2 saldırı ve her feda x2 power.", fx: "saldiri:2", r: "Rare" },
   { n: "Virtual reaper", el: "Dark", k: "Virtual", lv: 16, p: Infinity, t: "virtual world ile sahaya gelir", fx: "", r: "UltraRare" },
+  
+  { n: "Card hand", el: "Water", k: "Human", lv: 2, p: 230, t: "kart takas edin", fx: "", r: "UltraRare" },
+  { n: "Mars", el: "Fire", k: "Planet", lv: 4, p: 14000, t: "", fx: "", r: "Rare" },
+  { n: "Luna", el: "Light", k: "Planet", lv: 4, p: 4500, t: "water/light card summon", fx: "", r: "UnCommon" },
+  { n: "Card", el: "Unknown", k: "Item", lv: 5, p: 101, t: "bir kart ile yer değiştirme.", fx: "", r: "Rare" },
+  { n: "Crazy Efe", el: "Dark", k: "Half Human", lv: 6, p: 4500, t: "yok ettiği kart senin sahaya gelir CIGP", fx: "", req: "Efe + lvl 5", r: "Rare" },
+  { n: "Uranus", el: "Ice", k: "Planet", lv: 6, p: 9000, t: "bu kart sahadayken summon olan kartlar sonraki tur saldırabilir.", fx: "", req: "ice", r: "Rare" },
+  { n: "Demon Dragon", el: "Blood", k: "Dragon", lv: 8, p: 9500, t: "lvl 8 ve aşağı demon kartı çağır", fx: "", req: "Dragon + Demon", r: "Rare" },
+  { n: "Metal Dragon", el: "Electric", k: "Dragon", lv: 8, p: 9500, t: "sahadaki kartların kind'ı mechanic olarak değiştir.", fx: "", req: "Dragon + Mechanic", r: "Rare" },
+  { n: "Venus", el: "Acid", k: "Planet", lv: 8, p: 4500, t: "Bu karta saldıran kart 1 turluğuna power yarıya iner.", fx: "", r: "Rare" },
+  { n: "Umbra Luna", el: "Dark", k: "Planet", lv: 8, p: 5000, t: "dark card summon. hand:stop the summon if you send this card to graveyard", fx: "", req: "Dark + Luna", r: "SuperRare" },
+  { n: "Eclipse Dragon", el: "Dark", k: "Dragon", lv: 14, p: 45000, t: "özel çağrılamaz. bu karttan güçsüz kart çağrırırsa rakip. o kart mezara gider. her kart yok edildiğinde rakip mezardan bir kart oyundan çıkarılır ve dark monster çağrılır elden.", fx: "", req: "Umbra Luna + Dragon of Lune + =14", r: "UltraRare" },
+  { n: "Dragon of Lune", el: "Light", k: "Dragon", lv: 14, p: 20000, t: "Bu kart çağrıldığında, bu kartın çağrılması için kullanılan kart sayısı kadar kartı mezarından desteye karıştırarak geri yolla.Ardından, aynı sayıda kartı destenin en üstünden mezara gönder.", fx: "", req: "Total Level 14 Atleast 2 Dragon Card 2=14 dragon", r: "SuperRare" },
+  { n: "Nima dorki polish", el: "Fire, Water, Dirt, Air, Dark, Light, Bone, Ice, Venom, Wood", k: "Animal", lv: 15, p: 18592, t: "rüzgar, ateş, toprak, su, karanlık, buz, odun, kemik elementleri bu karta hasar veremez. Special etkilemez. eğer 5 nima kartı rakipte veya mezardaysa bu kart mezarfan çağrılıp 5 nima kartını kendi sahana çağırırsın. düşmanın 2 kartını yok edebilir.", fx: "", req: "5 nima kartı sahada veya mezarda ise hepsini mezara yollayarak çağırılır.", r: "SuperRare" },
+  { n: "Lucky hero", el: "Luck", k: "Human", lv: 16, p: 10000, t: "her tur bir kart yok et or kart değiştir or kart çek istediğin. (eğer Special kullanılırsa kart çekemezsin)", fx: "", r: "SuperRare" }
+];
 
   { n: "Keycard", el: "X Card", k: "X CARD", lv: 0, p: 100, t: "sahadaki kartı mezara yollarsan eldeki kartı yok edebilirsin. eldeki kartı mezara yollayarak sahadaki kartı yok edebilirsin. bu kart elinde olduğu sürece Special kullanılabilir. mezara giden kartlar sonsuza kadar mühürlenir. item kind olan tüm kartlar mezara gider. ilk kartlar çağrılabilir.", fx: "key", r: "UltraRare" },
   { n: "Rockstar", el: "X Card, Bone", k: "X CARD", lv: 0, p: 1000, t: "yok edilemez. elden kullanılabilir. tüm kartları görür. rakibin elinden 3 kart alır. mezardan 3 kart alır.", fx: "rock", r: "UltraRare" }
